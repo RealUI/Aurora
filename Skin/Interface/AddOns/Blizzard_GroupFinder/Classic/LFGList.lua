@@ -338,16 +338,25 @@ function private.FrameXML.LFGList()
                     Skin.DropdownButton(EntryCreation[key])
                 end
             end
-            --[[ B261 (3.2.5): ListGroupButton and the Cancel ("Back") button
-                beside it stay Blizzard's (shape c), a matching pair, in line
-                with the retail file, which leaves both unskinned
-                (Mainline/LFGList.lua, the two commented-out calls).
-                ListGroupButton is enabled and disabled on every entry update
-                (Classic/LFGList.lua:1101) and its click runs
-                C_LFGList.CreateListing (:1004, :1008). CancelButton is an
-                LFGListMagicButtonTemplate too (Classic/LFGList.xml:1977);
-                its click only switches panels (:1198-1206). Both are listed
-                under "Deliberately unskinned" in docs/KnownIssues.md. ]]
+            --[[ B261 Layer 2 (3.2.5; AT-D26 a), read from wow-ui-source-classic
+                (5.5.4), not seen in game. ListGroupButton is enabled and
+                disabled on every entry update (Classic/LFGList.lua:1100-1102)
+                and its click runs C_LFGList.CreateListing (:1004, :1008);
+                CancelButton ("Back") only switches panels (:1198-1206). Shape
+                "panel", as the search panel's SignUpButton: both are
+                LFGListMagicButtonTemplate (Classic/LFGList.xml:1951, :1977), in
+                XML, not pooled. Their panels sit at the entry creation's level,
+                where nothing of Blizzard's is drawn under them (the Inset ends
+                26 above the bottom, :1664-1668; its CustomBG is hidden above).
+                ListGroupButton's DisableStateClickButton (:1968-1975) has no
+                art and is left alone. Retail leaves the pair Blizzard's
+                (Mainline/LFGList.lua); on Mists they are Aurora's by AT-D26. ]]
+            if EntryCreation.ListGroupButton then
+                Skin.TaintSafeUIPanelButtonTemplate(EntryCreation.ListGroupButton, "panel")
+            end
+            if EntryCreation.CancelButton then
+                Skin.TaintSafeUIPanelButtonTemplate(EntryCreation.CancelButton, "panel")
+            end
         end
     end
     SkinEntryCreation()
