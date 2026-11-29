@@ -119,9 +119,11 @@ end
     the common case. So nothing of Aurora's may be on the close button, the
     steppers or the thumb, or run on their state.
 
-    Skin.ScrollingFlatPanelTemplate is written out here for this frame, so
+    Blizzard's ScrollingFlatPanelTemplate is skinned piece by piece here, so
     the close button can take the Layer 2 skin and the scroll bar can stay
-    Blizzard's. The shared template is not changed. ]]
+    Blizzard's. Aurora has no shared skin for that template any more: the
+    old Skin.ScrollingFlatPanelTemplate had no caller and was deleted
+    (aurora-taint-pass 6.2). ]]
 
 -- Shape "panel" for ClosePanelButton, drawn by Skin.TaintSafePanelCloseButton
 -- (Skin/skin.lua): UIPanelCloseButtonDefaultAnchors
@@ -147,8 +149,8 @@ function private.FrameXML.LootFrame()
     ---------------
     local LootFrame = _G.LootFrame
     if private.isRetail then
-        -- Skin.ScrollingFlatPanelTemplate (Mainline/ScrollingFlatPanel.lua),
-        -- written out without its scroll bar call.
+        -- Blizzard's ScrollingFlatPanelTemplate, piece by piece, without the
+        -- scroll bar (see the comment above).
         Skin.DefaultPanelFlatTemplate(LootFrame)
         Skin.TaintSafePanelCloseButton(LootFrame.ClosePanelButton)
         Skin.WowScrollBoxList(LootFrame.ScrollBox)

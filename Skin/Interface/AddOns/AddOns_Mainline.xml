@@ -714,7 +714,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_UIPanels_Game\Mainline\MerchantFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\TradeFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\ContainerFrame.lua"/>
-    <Script file="Blizzard_UIPanels_Game\Mainline\ScrollingFlatPanel.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\ScrollingFlatPanel.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\LootFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\GroupLootFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\ItemTextFrame.lua"/>
