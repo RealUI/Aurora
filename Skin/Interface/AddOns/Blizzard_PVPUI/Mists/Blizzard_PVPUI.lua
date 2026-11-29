@@ -263,19 +263,29 @@ function private.AddOns.Blizzard_PVPUI()
             end
 
             --[[ B261 Layer 2 (A-candidate, tasks.md 3.2.5; AT-D26 a), read from
-                wow-ui-source-classic (Mists 5.5.4). WarGameStartButton_Update
-                enables or disables it (Blizzard_PVPUI/Mists/Blizzard_PVPUI.lua:1096-1102)
-                from the list's own updates (:946, :1061); its click runs
-                StartWarGame (:1137-1142). Shape "panel", the same as the queue
-                buttons above: a MagicButtonTemplate (Blizzard_PVPUI.xml:1115),
-                in XML, not pooled. The eight re-sweep hooks of the Layer 1 skin
-                answered a misdiagnosis: the "rebuilt" red plate was the
-                highlight texture, locked on as the enabled look on live Mists
-                (aurora-mists-support tasks.md, 2026-07-15), and the template's
-                one-time sweep replaces that highlight. The "unnamed frames
-                beside it" are RightInset and HorizontalBar, skinned once here. ]]
-            if _G.WarGameStartButton then
-                Skin.TaintSafeUIPanelButtonTemplate(_G.WarGameStartButton, "panel")
+                wow-ui-source-classic (Mists 5.5.4). Mists has TWO buttons named
+                WarGameStartButton: the old Cataclysm PvP frame's, made at login
+                (Blizzard_UIPanels_Game/Cata/PVPFrame.xml:1871, a child of
+                WarGamesFrame, never shown on Mists), and this pane's, made when
+                Blizzard_PVPUI loads (Blizzard_PVPUI.xml:1115). The first one
+                keeps the global name (seen in game 2026-11-29: after this addon
+                had loaded, _G.WarGameStartButton's parent was WarGamesFrame).
+                So the pane's button is found among the pane's children by its
+                own name, never through _G; the old skin, its eight hooks and
+                every probe of July 2026 were on the hidden button.
+                For the same reason WarGameStartButton_Update
+                (Blizzard_PVPUI/Mists/Blizzard_PVPUI.lua:1096-1102) enables and
+                disables the hidden button: by source this one is never
+                disabled. Its click runs StartWarGame (:1137-1142). Shape
+                "panel", the same as the queue buttons above: a
+                MagicButtonTemplate, in XML, not pooled, a direct child of the
+                pane. ]]
+            for i = 1, _G.select("#", WarGames:GetChildren()) do
+                local child = _G.select(i, WarGames:GetChildren())
+                if child:GetName() == "WarGameStartButton" then
+                    Skin.TaintSafeUIPanelButtonTemplate(child, "panel")
+                    break
+                end
             end
             if WarGames.HorizontalBar then
                 Util.HideFrameTextures(WarGames.HorizontalBar)
