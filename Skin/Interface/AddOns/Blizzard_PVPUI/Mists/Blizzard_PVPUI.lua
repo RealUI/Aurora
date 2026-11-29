@@ -262,18 +262,21 @@ function private.AddOns.Blizzard_PVPUI()
                 Skin.HybridScrollBarTemplate(_G.WarGamesQueueFrameScrollFrameScrollBar)
             end
 
-            --[[ B261 (A-candidate, tasks.md 3.2.5): WarGameStartButton stays
-                Blizzard's (shape c), as on retail, which does not skin it.
-                WarGameStartButton_Update enables or disables it
-                (Blizzard_PVPUI/Mists/Blizzard_PVPUI.lua:1096-1101) from the list's
-                own updates (:946, :1061), and its click runs StartWarGame
-                (:1137-1141). The Layer 1 skin needed eight hooks on that path
-                (OnShow, OnEnable and OnDisable scripts, Enable, Disable,
-                SetEnabled, WarGameStartButton_Update and the pane's OnShow) to
-                re-sweep plate art the client rebuilds around list updates, on
-                the button and on unnamed frames beside it; a skin that needs a
-                hook on the state change is not Layer 2. Listed under
-                "Deliberately unskinned" in docs/KnownIssues.md. ]]
+            --[[ B261 Layer 2 (A-candidate, tasks.md 3.2.5; AT-D26 a), read from
+                wow-ui-source-classic (Mists 5.5.4). WarGameStartButton_Update
+                enables or disables it (Blizzard_PVPUI/Mists/Blizzard_PVPUI.lua:1096-1102)
+                from the list's own updates (:946, :1061); its click runs
+                StartWarGame (:1137-1142). Shape "panel", the same as the queue
+                buttons above: a MagicButtonTemplate (Blizzard_PVPUI.xml:1115),
+                in XML, not pooled. The eight re-sweep hooks of the Layer 1 skin
+                answered a misdiagnosis: the "rebuilt" red plate was the
+                highlight texture, locked on as the enabled look on live Mists
+                (aurora-mists-support tasks.md, 2026-07-15), and the template's
+                one-time sweep replaces that highlight. The "unnamed frames
+                beside it" are RightInset and HorizontalBar, skinned once here. ]]
+            if _G.WarGameStartButton then
+                Skin.TaintSafeUIPanelButtonTemplate(_G.WarGameStartButton, "panel")
+            end
             if WarGames.HorizontalBar then
                 Util.HideFrameTextures(WarGames.HorizontalBar)
             end
