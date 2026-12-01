@@ -442,12 +442,47 @@ function private.FrameXML.QuestMapFrame()
     Base.StripBlizzardTextures(RewardsFrame)
     Skin.ScrollFrameTemplate(DetailsFrame.ScrollFrame)
 
-    Skin.UIPanelButtonTemplate(DetailsFrame.AbandonButton)
-    Skin.UIPanelButtonTemplate(DetailsFrame.ShareButton)
+    --[[ B261 Layer 2 for the six quest detail buttons, the details page's
+        and the popup's Abandon, Share and Track (tier B row pulled forward by
+        AT-D27 b, tasks.md 3.2.6.8). Read from wow-ui-source (retail) and
+        wow-ui-source-forever, not seen in game.
+
+        QuestMapFrame_UpdateQuestDetailsButtons sets all six with SetEnabled
+        (Blizzard_UIPanels_Game/Mainline/QuestMapFrame.lua:1079-1106, the
+        calls at :1085-1086, :1100-1101, :1104-1105; Forever :1142-1169). It
+        runs on QUEST_WATCH_LIST_CHANGED and GROUP_ROSTER_UPDATE with the map
+        closed (:543-551; Forever :587-595) and from the quest log update
+        (:514; Forever :538). The CHECKPOINT T log (tasks.md 4.2, point 5)
+        caught Aurora's repaint hook inside it at login on five of them, the
+        popup's three and the details page's Track and Share; the details
+        page's Abandon is the sixth, at :1085.
+
+        Shape "panel": UIPanelButtonTemplate buttons in XML
+        (QuestMapFrame.xml:376, :387, :399 for the popup, :785, :796, :821
+        for the details page; Forever :384, :395, :407, :820, :831, :856),
+        not pooled, not layout frames, nothing protected. Blizzard re-sets
+        only the plates (Blizzard_SharedXML/SecureUIPanelTemplates.lua:44-79),
+        which Skin.TaintSafeUIPanelButtonTemplate puts at alpha 0.
+
+        The details page's buttons are children of DetailsFrame, whose own
+        art is hidden above, so nothing of Blizzard's is drawn under their
+        panels. The popup's buttons are direct children of a
+        ButtonFrameTemplate frame skinned by Skin.ButtonFrameTemplate, the
+        same place as the Cooldown Manager settings' UndoButton (row A15,
+        Blizzard_CooldownViewer.lua), whose panel passed its look on retail
+        and Forever at the default layer. ]]
+
+    -- The Share button's two dividers (UI-Frame-BtnDivMiddle, OVERLAY;
+    -- QuestMapFrame.xml:803-812, Forever :838-847) come after the template's
+    -- five regions (Left, Right, Middle, the text, the highlight;
+    -- SecureUIPanelTemplates.xml:39-86). Read before the skin call, so the
+    -- textures it sets on the button cannot move them.
     local ShareButtonLeft, ShareButtonRight = select(6, DetailsFrame.ShareButton:GetRegions())
+    Skin.TaintSafeUIPanelButtonTemplate(DetailsFrame.AbandonButton, "panel")
+    Skin.TaintSafeUIPanelButtonTemplate(DetailsFrame.ShareButton, "panel")
     ShareButtonLeft:Hide()
     ShareButtonRight:Hide()
-    Skin.UIPanelButtonTemplate(DetailsFrame.TrackButton)
+    Skin.TaintSafeUIPanelButtonTemplate(DetailsFrame.TrackButton, "panel")
 
     ------------------------------
     -- QuestLogPopupDetailFrame --
@@ -482,11 +517,12 @@ function private.FrameXML.QuestMapFrame()
     Base.SetBackdrop(ShowMapButton, Color.button)
     Base.SetHighlight(ShowMapButton)
 
-    Skin.UIPanelButtonTemplate(QuestLogPopupDetailFrame.AbandonButton)
+    -- Layer 2, panel shape: see the details page's buttons above (3.2.6.8).
+    Skin.TaintSafeUIPanelButtonTemplate(QuestLogPopupDetailFrame.AbandonButton, "panel")
     QuestLogPopupDetailFrame.AbandonButton:SetPoint("BOTTOMLEFT", 5, 5)
-    Skin.UIPanelButtonTemplate(QuestLogPopupDetailFrame.TrackButton)
+    Skin.TaintSafeUIPanelButtonTemplate(QuestLogPopupDetailFrame.TrackButton, "panel")
     QuestLogPopupDetailFrame.TrackButton:SetPoint("BOTTOMRIGHT", -5, 5)
-    Skin.UIPanelButtonTemplate(QuestLogPopupDetailFrame.ShareButton)
+    Skin.TaintSafeUIPanelButtonTemplate(QuestLogPopupDetailFrame.ShareButton, "panel")
     QuestLogPopupDetailFrame.ShareButton:SetPoint("LEFT", QuestLogPopupDetailFrame.AbandonButton, "RIGHT", 1, 0)
     QuestLogPopupDetailFrame.ShareButton:SetPoint("RIGHT", QuestLogPopupDetailFrame.TrackButton, "LEFT", -1, 0)
 
