@@ -85,17 +85,68 @@ function private.FrameXML.RaidFinder()
         Skin.LFGRewardFrameTemplate(_G.RaidFinderQueueFrameScrollFrameChildFrame)
     end
 
-    if Skin.LFGBackfillCoverTemplate and _G.RaidFinderQueueFramePartyBackfill then
-        Skin.LFGBackfillCoverTemplate(_G.RaidFinderQueueFramePartyBackfill)
+    --[[ B261 Layer 2 (tier B row pulled forward by AT-D27 b, tasks.md
+        3.2.6.7; Find Raid and Backfill named by the CHECKPOINT T log,
+        tasks.md 4.2 point 5). Read from wow-ui-source (retail) and
+        wow-ui-source-classic (Mists 5.5.4); this file is the same in both
+        trees but for one line (:151), and both manifests load this skin.
+
+        The LFG event frame's handler (Blizzard_GroupFinder/Shared/LFGFrame.lua:154-280,
+        the same lines on Mists; one event returns early, :207) ends in
+        LFG_UpdateFindGroupButtons (:270, :364-368), with the Group Finder
+        closed and in combat, and so
+        RaidFinderFrameFindRaidButton_Update (Shared/RaidFinder.lua:384-436):
+        Find Raid enabled or disabled (:386, :407, :409, :412, :424), the
+        cover's Backfill at :432-434.
+
+        leaveQueueButton is in the same audit row and converted with it, but
+        by source Blizzard never changes it: its Enable and Disable
+        (:140-154) are in RaidFinderQueueFrameIneligibleFrame_UpdateFrame,
+        whose two callers are reached only from a commented-out block
+        (:73-107) and from RaidFinderQueueFrameIneligibleFrame_SetQueueRestriction,
+        which nothing calls (both trees, grep). Its frame is not shown either.
+
+        Shape "panel" for all four: UIPanelButtonTemplate buttons in XML
+        (RaidFinder.xml:215, :239; the cover's two in LFGFrame.xml), not
+        pooled, not layout frames, nothing protected. Find Raid is a
+        MagicButtonTemplate under the bottom inset, which ends 26 above the
+        frame's bottom (RaidFinder.xml:63-68): nothing is drawn under its
+        panel. The cover and the ineligible frame each keep a black filter at
+        alpha 0.93 over the whole frame on BACKGROUND 0 (RaidFinder.xml:200-204;
+        Mainline/LFGFrame.xml:1102-1107), at the level of their buttons'
+        panels, so those panels' fill goes to BACKGROUND 1, the edge to 2.
+
+        Mists: Find Raid and leaveQueueButton move from the Layer 1 skin to
+        this one, through the Classic Skin.TaintSafeUIPanelButtonTemplate
+        (its Mists region sweep included). The backfill cover's buttons stay
+        Blizzard's there, as before: the old call went through
+        Skin.LFGBackfillCoverTemplate, which only the Mainline manifest
+        defines, so on Mists nothing of Aurora's was on them. ]]
+    local function LiftPanel(panel)
+        if panel then
+            panel:SetBackdropLayer("BACKGROUND", 1)
+        end
+    end
+
+    local PartyBackfill = _G.RaidFinderQueueFramePartyBackfill
+    if private.isRetail and PartyBackfill then
+        -- Written out for this cover; Skin.LFGBackfillCoverTemplate
+        -- (Mainline/LFGFrame.lua) is not changed.
+        for _, suffix in _G.ipairs({"BackfillButton", "NoBackfillButton"}) do
+            local Button = _G["RaidFinderQueueFramePartyBackfill" .. suffix]
+            if Button then
+                LiftPanel(Skin.TaintSafeUIPanelButtonTemplate(Button, "panel"))
+            end
+        end
     end
     if Skin.LFGCooldownCoverTemplate and _G.RaidFinderQueueFrame.CooldownFrame then
         Skin.LFGCooldownCoverTemplate(_G.RaidFinderQueueFrame.CooldownFrame)
     end
     if _G.RaidFinderQueueFrameIneligibleFrame and _G.RaidFinderQueueFrameIneligibleFrame.leaveQueueButton then
-        Skin.UIPanelButtonTemplate(_G.RaidFinderQueueFrameIneligibleFrame.leaveQueueButton)
+        LiftPanel(Skin.TaintSafeUIPanelButtonTemplate(_G.RaidFinderQueueFrameIneligibleFrame.leaveQueueButton, "panel"))
     end
 
     if _G.RaidFinderFrameFindRaidButton then
-        Skin.MagicButtonTemplate(_G.RaidFinderFrameFindRaidButton)
+        Skin.TaintSafeUIPanelButtonTemplate(_G.RaidFinderFrameFindRaidButton, "panel")
     end
 end
