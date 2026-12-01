@@ -86,7 +86,17 @@ function private.FrameXML.RecruitAFriendFrame()
     local RecruitAFriendRecruitmentFrame = _G.RecruitAFriendRecruitmentFrame
     Skin.DialogBorderTranslucentTemplate(RecruitAFriendRecruitmentFrame.Border)
     Skin.UIPanelCloseButton(RecruitAFriendRecruitmentFrame.CloseButton)
-    Skin.FriendsFrameButtonTemplate(RecruitAFriendRecruitmentFrame.GenerateOrCopyLinkButton)
+    -- B261 Layer 2 (AT-D28 b, aurora-taint-pass tasks.md 3.2.6.9): Blizzard
+    -- sets this button with SetEnabled in its Update
+    -- (RecruitAFriendFrame.lua:1618-1631), from UpdateRecruitmentInfo
+    -- (:1577) on RAF_INFO_UPDATED (:43, :380-406), with the dialog and the
+    -- friends window closed. A FriendsFrameButtonTemplate, a
+    -- UIPanelButtonTemplate (Blizzard_FriendsFrame/Mainline/FriendsFrame.xml:123),
+    -- declared in XML (RecruitAFriendFrame.xml:319), not pooled. Its panel
+    -- shares the dialog's level with the Border (DialogBorderNoCenterTemplate,
+    -- useParentLevel), whose fill Aurora draws at BACKGROUND -8, under the
+    -- panel's -6; the dialog's own regions are font strings only.
+    Skin.TaintSafeUIPanelButtonTemplate(RecruitAFriendRecruitmentFrame.GenerateOrCopyLinkButton, "panel")
     Skin.InputBoxTemplate(RecruitAFriendRecruitmentFrame.EditBox)
 
 
@@ -111,14 +121,44 @@ function private.FrameXML.RecruitAFriendFrame()
     NextRewardButton.IconBorder:Hide()
 
     Skin.InsetFrameTemplate(RewardClaiming.Inset)
-    Skin.FriendsFrameButtonTemplate(RewardClaiming.ClaimOrViewRewardButton)
+    --[[ B261 Layer 2 (AT-D28 b, aurora-taint-pass tasks.md 3.2.6.9). Blizzard
+        sets this button with SetEnabled in its Update
+        (RecruitAFriendFrame.lua:1008-1020), from RewardClaiming's
+        UpdateNextReward (:1660-1663) on RAF_INFO_UPDATED (:43, :380-393),
+        with the friends window closed. A FriendsFrameButtonTemplate (a
+        UIPanelButtonTemplate) with RAFClaimRewardButtonBaseTemplate's
+        YellowGlow child, which is left as it is (RecruitAFriendFrame.xml:11-40,
+        :667). RewardClaiming, its Inset and the Inset's nine-slice all use
+        the parent's level (:686; InsetFrameTemplate is useParentLevel), so
+        the panel shares that level with RewardClaiming's regions. Its
+        Watermark is on BACKGROUND 1 and Blizzard shows it again on every
+        reward update (SetupTextureKitOnRegions, :1657-1662), so the panel's
+        fill goes to BACKGROUND 2, the edge to 3: above the watermark and the
+        hidden brackets, still under the button. ]]
+    local claimPanel = Skin.TaintSafeUIPanelButtonTemplate(RewardClaiming.ClaimOrViewRewardButton, "panel")
+    if claimPanel then
+        claimPanel:SetBackdropLayer("BACKGROUND", 2)
+    end
 
     Skin.FriendsFrameButtonTemplate(RecruitAFriendFrame.RecruitmentButton)
     local RecruitList = RecruitAFriendFrame.RecruitList
     RecruitList.Header.Background:Hide()
     Skin.InsetFrameTemplate(RecruitList.ScrollFrameInset)
     Skin.WowScrollBoxList(RecruitList.ScrollBox)
-    Skin.MinimalScrollBar(RecruitList.ScrollBar)
+    --[[ RecruitList.ScrollBar stays Blizzard's (shape c; AT-D28 b,
+        aurora-taint-pass tasks.md 3.2.6.9), as the loot window's bar
+        (Mainline/LootFrame.lua, row A5), the chat frames' (A4) and the Group
+        Finder search results' (A13). BN_FRIEND_INFO_CHANGED and
+        RAF_INFO_UPDATED (RecruitAFriendFrame.lua:43-44, :150-152, :380-386)
+        run UpdateRecruitList, whose SetDataProvider (:351) updates the bar,
+        and ScrollBarMixin:Update sets both steppers with SetEnabled
+        (Blizzard_SharedXML/Shared/Scroll/ScrollBar.lua:238-239), all session
+        with the friends window closed. A MinimalScrollBar's steppers and
+        thumb redraw their own atlas on every state change
+        (Blizzard_SharedXML/Shared/Scroll/MinimalScrollBar.lua:24-26, :47-52),
+        so the whole bar, track and thumb included, is left as Blizzard draws
+        it. The friends and ignore lists keep Aurora's bar
+        (Blizzard_FriendsFrame.lua). ]]
 
     -- /run RecruitAFriendFrame:ShowSplashScreen()
     local SplashFrame = RecruitAFriendFrame.SplashFrame
