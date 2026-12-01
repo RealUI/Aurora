@@ -34,8 +34,23 @@ function private.FrameXML.ScenarioFinder()
     if Queue.Dropdown then
         Skin.DropdownButton(Queue.Dropdown)
     end
+    --[[ B261 Layer 2 (AT-D29 b, aurora-taint-pass tasks.md 3.2.6.11), read
+        from wow-ui-source-classic (Mists 5.5.4). The LFG event frame's
+        handler ends in LFG_UpdateFindGroupButtons, which runs
+        ScenarioQueueFrameFindGroupButton_Update when scenarios are on
+        (Blizzard_GroupFinder/Shared/LFGFrame.lua:269-270, :364-373), with
+        the Group Finder closed and in combat: Find Group enabled or
+        disabled (Shared/ScenarioFinder_Shared.lua:190-246, at :207, :209,
+        :212, :234). The third Find button of that call, with the Dungeon
+        Finder's (Classic/LFDFrame.lua) and Find Raid (Shared/RaidFinder.lua).
+        Shape "panel", through the Classic Skin.TaintSafeUIPanelButtonTemplate
+        with its Mists region sweep: a MagicButtonTemplate
+        (Shared/ScenarioFinder.xml:208), in XML, not pooled. It sits under
+        the inset, which ends 26 above the frame's bottom (:39-44). The
+        cover's Backfill button (ScenarioFinder_Shared.lua:241-245) is
+        Blizzard's: Aurora has no backfill skin on Mists. ]]
     if _G.ScenarioQueueFrameFindGroupButton then
-        Skin.MagicButtonTemplate(_G.ScenarioQueueFrameFindGroupButton)
+        Skin.TaintSafeUIPanelButtonTemplate(_G.ScenarioQueueFrameFindGroupButton, "panel")
     end
 
     local Specific = Queue.Specific
