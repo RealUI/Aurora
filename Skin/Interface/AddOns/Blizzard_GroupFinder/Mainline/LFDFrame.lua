@@ -40,6 +40,37 @@ do --[[ FrameXML\LFDFrame.xml ]]
     end
 end
 
+--[[ B261 Layer 2 for the party backfill cover's two buttons (tier B row
+    pulled forward by AT-D27 b, tasks.md 3.2.6.6). The cover's own skin,
+    Skin.LFGBackfillCoverTemplate (Mainline/LFGFrame.lua), puts the Layer 1
+    skin on both; it is written out here for this cover, and the shared
+    template is not changed (design.md, Layer 2 as built).
+
+    BackfillButton is enabled and disabled in LFDQueueFrameFindGroupButton_Update
+    (Blizzard_GroupFinder/Mainline/LFDFrame.lua:679-683), the same update as
+    Find Group. NoBackfillButton only hides the cover (Mainline/LFGFrame.xml:1130-1141);
+    it is in the same audit row and is converted with it, so the pair matches.
+    Both are UIPanelButtonTemplate buttons in XML (LFGFrame.xml:1118, :1130),
+    not pooled, not layout frames, nothing protected.
+
+    Their panels sit at the cover's frame level, which keeps a black filter
+    at alpha 0.93 over the whole cover on BACKGROUND 0 (LFGFrame.xml:1102-1107).
+    The panel's default fill (BACKGROUND -6) would be drawn under it, so the
+    fill goes to BACKGROUND 1, the edge to 2: above the filter, still under
+    the button. ]]
+local function TaintSafeBackfillCover(Frame)
+    local name = Frame:GetName()
+    for _, suffix in _G.ipairs({"BackfillButton", "NoBackfillButton"}) do
+        local Button = _G[name .. suffix]
+        if Button then
+            local panel = Skin.TaintSafeUIPanelButtonTemplate(Button, "panel")
+            if panel then
+                panel:SetBackdropLayer("BACKGROUND", 1)
+            end
+        end
+    end
+end
+
 function private.FrameXML.LFDFrame()
     _G.hooksecurefunc("LFDQueueFrameRandomCooldownFrame_Update", Hook.LFDQueueFrameRandomCooldownFrame_Update)
 
@@ -54,8 +85,22 @@ function private.FrameXML.LFDFrame()
     Skin.LFDRoleCheckPopupButtonTemplate(_G.LFDRoleCheckPopupRoleButtonHealer)
     Skin.LFDRoleCheckPopupButtonTemplate(_G.LFDRoleCheckPopupRoleButtonDPS)
 
-    Skin.UIPanelButtonTemplate(_G.LFDRoleCheckPopupAcceptButton)
-    Skin.UIPanelButtonTemplate(_G.LFDRoleCheckPopupDeclineButton)
+    --[[ B261 Layer 2 (tier B row pulled forward by AT-D27 b, tasks.md
+        3.2.6.6). LFG_ROLE_CHECK_SHOW, which a group leader's queue raises in
+        or out of combat, runs LFDRoleCheckPopup_Update and so
+        LFDRoleCheckPopup_UpdateAcceptButton: Accept is enabled or disabled
+        (Blizzard_GroupFinder/Mainline/LFDFrame.lua:54-59, :809, :877,
+        :927-937), then the popup is shown. Decline is never enabled or
+        disabled; it is in the same audit row and converted with Accept, so
+        the pair matches. Shape "panel": UIPanelButtonTemplate buttons in XML
+        (LFDFrame.xml:81, :97), not pooled, not layout frames. The popup's
+        Border is a DialogBorderTemplate with useParentLevel
+        (Blizzard_SharedXML/Shared/Dialog/DialogTemplates.xml:63), so the
+        panels share its level, and Aurora draws the border's fill at
+        BACKGROUND -8, under the panel's -6 (the Mists LFG list dialogs,
+        Classic/LFGList.lua). ]]
+    Skin.TaintSafeUIPanelButtonTemplate(_G.LFDRoleCheckPopupAcceptButton, "panel")
+    Skin.TaintSafeUIPanelButtonTemplate(_G.LFDRoleCheckPopupDeclineButton, "panel")
     Util.PositionRelative("BOTTOMLEFT", LFDRoleCheckPopup, "BOTTOMLEFT", 36, 15, 5, "Right", {
         _G.LFDRoleCheckPopupAcceptButton,
         _G.LFDRoleCheckPopupDeclineButton,
@@ -88,7 +133,20 @@ function private.FrameXML.LFDFrame()
     Skin.WowScrollBoxList(LFDQueueFrame.Specific.ScrollBox)
     Skin.MinimalScrollBar(LFDQueueFrame.Specific.ScrollBar)
 
-    Skin.MagicButtonTemplate(_G.LFDQueueFrameFindGroupButton)
-    Skin.LFGBackfillCoverTemplate(LFDQueueFrame.PartyBackfill)
+    --[[ B261 Layer 2 (tier B row pulled forward by AT-D27 b, tasks.md
+        3.2.6.6; named by the CHECKPOINT T log, tasks.md 4.2 point 5). The
+        LFG event frame's handler (Blizzard_GroupFinder/Shared/LFGFrame.lua:154-280;
+        one event returns early, :207) ends in LFG_UpdateFindGroupButtons
+        (:270, :364-365), with the Group Finder closed and in combat, and so
+        LFDQueueFrameFindGroupButton_Update (Mainline/LFDFrame.lua:609-684):
+        Find Group enabled or disabled (:611, :639, :648, :651, :654, :674),
+        Backfill at :680-682. Shape "panel": a MagicButtonTemplate, a
+        UIPanelButtonTemplate (LFDFrame.xml:319), in XML, not pooled, not a
+        layout frame; the template's separators are hidden by
+        Skin.TaintSafeUIPanelButtonTemplate. It sits under the inset, which
+        ends 26 above the frame's bottom (LFDFrame.xml:158-162), so nothing
+        of Blizzard's is drawn under its panel. ]]
+    Skin.TaintSafeUIPanelButtonTemplate(_G.LFDQueueFrameFindGroupButton, "panel")
+    TaintSafeBackfillCover(LFDQueueFrame.PartyBackfill)
     Skin.LFGCooldownCoverTemplate(LFDQueueFrame.CooldownFrame)
 end
