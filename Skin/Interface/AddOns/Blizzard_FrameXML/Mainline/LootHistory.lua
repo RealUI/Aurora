@@ -39,6 +39,7 @@ end
 
 function private.FrameXML.LootHistory()
     _G.hooksecurefunc(_G.LootHistoryElementMixin, "OnLoad", Skin.LootHistoryElementTemplate)
+    Skin.GameTooltipTemplate(_G.LootHistoryExtraTooltip)
 
     -- B157: the window chrome was never skinned (Blizzard title bar and red
     -- close button). Panel art and the close button only: these write to the

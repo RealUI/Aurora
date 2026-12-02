@@ -1,4 +1,27 @@
-﻿## [12.1.5.6] ##
+﻿## [12.1.7.0] ##
+### Added ###
+
+  * add: the buff tooltip and the loot history's item tooltip, both new in 12.1.7, get the taint-safe tooltip skin [mainline/forever]
+  * add: `dev/buttonscan.lua`, a dev command that counts addon-owned keys on Blizzard's buttons, with a spike that checks whether a clean post-hook leaves a scroll bar update secure [shared]
+
+### Fixed ###
+
+  * fix: **the PvP ready dialog and PvP popup are skinned again.** Blizzard moved both from the group finder to `Blizzard_LFGUtil` in 12.1.7, and on Forever back in 1.60.1.69876, so the skins stopped loading. On Forever they had not loaded since then [mainline/forever]
+  * fix: **the professions book is skinned again.** 12.1.7 builds it from parentKeys with renamed keys, and the skin stopped at the first profession card [mainline]
+  * fix: **mail hooks run again:** inbox item borders reset when you change page, and an invoice's total line lines up. 12.1.7 turned the inbox and open mail updates into frame methods, which Forever already used, so the hooks had not run on Forever either. This also brings back RealUI's Open Checked bookkeeping [mainline/forever]
+  * fix: the character sheet's model background and inner border stay hidden when switching between Stats, Titles and Equipment Manager. 12.1.7 shows them again on every switch [mainline]
+  * fix: the script errors window's X gets the close button skin and its Close button the button skin. 12.1.7 renamed the Close button's key, and the X had never been skinned [mainline/forever]
+  * fix: the stable's pet list background stays hidden after Blizzard corrected a typo in its key [mainline]
+  * fix: the profession window's link button shows one icon. Its new button art drew a second icon and a background under Aurora's [mainline/forever]
+  * fix: `dev/buttonscan.lua` tells Blizzard's buttons from addon-made ones by source location, and skips UIParent, which is protected on every client [shared]
+
+### Changed ###
+
+  * chg: Interface 120107 for 12.1.7 [mainline]
+  * chg: skin manifests regenerated for retail 12.1.7.71240 and Forever 1.60.1.71139. `dev/updatexmls.py` lists `Blizzard_LFGUtil` file by file [mainline/forever]
+
+
+## [12.1.5.6] ##
 ### Changed ###
 
   * chg: **the Progress Track window is flat like the rest of the UI.** The reward track cards and the Legacy Challenge cards lose Blizzard's card plates, ribbons and frames for Aurora backdrops and square icons, with the card border showing its state (current tier, earned, locked, hovered or selected). The level diamond becomes a flat tile, the track's scroll arrows and the challenge +/- box are flat, and the points crest and shields keep their art since they carry the numbers. The legacy tree keeps Blizzard's look [forever]
@@ -1145,7 +1168,8 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 
 ## Detailed Changes ##
-[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.5.6...develop
+[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.0...develop
+[12.1.7.0]: https://github.com/RealUI/Aurora/compare/12.1.5.6...12.1.7.0
 [12.1.5.6]: https://github.com/RealUI/Aurora/compare/12.1.5.5...12.1.5.6
 [12.1.5.5]: https://github.com/RealUI/Aurora/compare/12.1.5.4...12.1.5.5
 [12.1.5.4]: https://github.com/RealUI/Aurora/compare/12.1.5.3...12.1.5.4

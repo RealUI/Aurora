@@ -485,6 +485,10 @@ function private.AddOns.Blizzard_Professions()
         btn:ClearNormalTexture()
         btn:ClearPushedTexture()
         if btn.Texture then btn.Texture:Hide() end
+        -- 12.1.7 / Forever: ProfessionsLinkButtonMixin draws its own Background
+        -- and Icon atlases and re-sets them on every state change, so alpha.
+        if btn.Background then btn.Background:SetAlpha(0) end
+        if btn.Icon then btn.Icon:SetAlpha(0) end
         Base.SetBackdrop(btn, Color.button)
         btn:ClearAllPoints()
         btn:SetPoint("LEFT", CraftingPage.RankBar, "RIGHT", 0, -3)

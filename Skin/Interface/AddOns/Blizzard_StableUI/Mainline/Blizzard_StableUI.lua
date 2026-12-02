@@ -137,9 +137,11 @@ function private.AddOns.Blizzard_StableUI()
     ------------------------------------
     local stabledPetList = StableFrame.StabledPetList
     if stabledPetList then
-        -- Strip the pet list background atlas
-        if stabledPetList.Backgroud then
-            stabledPetList.Backgroud:SetAlpha(0)
+        -- Strip the pet list background atlas (Blizzard's key was misspelt
+        -- Backgroud until 12.1.7)
+        local listBg = stabledPetList.Background or stabledPetList.Backgroud
+        if listBg then
+            listBg:SetAlpha(0)
         end
 
         -- Strip the inset border

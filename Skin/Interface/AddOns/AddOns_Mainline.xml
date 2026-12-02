@@ -13,17 +13,6 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_ActionBar\Mainline\ActionButtonUtilOverrides.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\ActionButtonSpellAlerts.lua"/-->
     <!--Script file="Blizzard_ActionBar\Mainline\AssistedCombatManager.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Shared\StatusTrackingBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\StatusTrackingBarTemplate.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Shared\ExpBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\ExpBarOverrides.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\ExpBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Shared\ReputationBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\ReputationBarOverrides.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\AzeriteBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\ArtifactBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\HonorBar.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\HouseFavorBar.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\ActionButton.lua"/-->
     <!--Script file="Blizzard_ActionBar\Mainline\ActionButtonOverrides.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\ActionButtonComponentTemplate.lua"/-->
@@ -33,11 +22,9 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_ActionBar\Shared\MultiActionBars.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\MainActionBar.lua"/-->
     <!--Script file="Blizzard_ActionBar\Mainline\MainActionBarOverrides.lua"/-->
+    <!--Script file="Blizzard_ActionBar\Mainline\MainMenuBarEndCaps.lua"/-->
     <!--Script file="Blizzard_ActionBar\Mainline\MainActionBar.lua"/-->
     <Script file="Blizzard_ActionBar\Shared\VehicleLeaveButton.lua"/>
-    <!--Script file="Blizzard_ActionBar\Shared\StatusTrackingManager.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\StatusTrackingManagerOverrides.lua"/-->
-    <!--Script file="Blizzard_ActionBar\Mainline\StatusTrackingBar.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\StanceBar.lua"/-->
     <!--Script file="Blizzard_ActionBar\Mainline\StanceBar.lua"/-->
     <!--Script file="Blizzard_ActionBar\Shared\ExtraActionBar.lua"/-->
@@ -101,6 +88,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_ChatFrame\Shared\TextToSpeechCommands.lua"/-->
     <!--Script file="Blizzard_ChatFrame\Shared\TextToSpeechFrame.lua"/-->
     <!--Script file="Blizzard_ChatFrame\Shared\TextToSpeech.lua"/-->
+    <!--Script file="Blizzard_ChatFrame\Mainline\ChatConfigFrameOverrides.lua"/-->
     <Script file="Blizzard_ChatFrame\Mainline\ChatConfigFrame.lua"/>
     <!--Script file="Blizzard_ChatFrame\Shared\ClassTalentHelper.lua"/-->
     <!--Script file="Blizzard_ChatFrame\Mainline\Localization.lua"/-->
@@ -132,6 +120,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_ChatFrameBase\Shared\ChatAlertFrameMixin.lua"/-->
     <!--Script file="Blizzard_ChatFrameBase\Mainline\ChannelFrameButtonMixin.lua"/-->
     <!--Script file="Blizzard_ChatFrameBase\Shared\FloatingChatFrame.lua"/-->
+    <!--Script file="Blizzard_ChatFrameBase\Shared\FloatingChatFrameGame.lua"/-->
     <Script file="Blizzard_ChatFrameBase\Mainline\FloatingChatFrame.lua"/>
     <!--Script file="Blizzard_ChatFrameBase\Shared\MacroExecutionManager.lua"/-->
     <!--Script file="Blizzard_ChatFrameBase\Shared\ChatFrameSetup.lua"/-->
@@ -193,6 +182,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_DeprecatedSpecialization\Blizzard_DeprecatedSpecialization.lua"/-->
     <!--Script file="Blizzard_DeprecatedSpellBook\Blizzard_DeprecatedSpellBook.lua"/-->
     <!--Script file="Blizzard_DeprecatedSpellScript\Blizzard_DeprecatedSpellScript.lua"/-->
+    <!--Script file="Blizzard_DeprecatedTransmog\Blizzard_DeprecatedTransmog.lua"/-->
     <!--Script file="Blizzard_DeprecatedUnitScript\Blizzard_DeprecatedUnitScript.lua"/-->
     <!--Script file="Blizzard_Dispatcher\Blizzard_Dispatcher.lua"/-->
     <!--Script file="Blizzard_DurabilityFrame\Blizzard_DurabilityFrame.lua"/-->
@@ -210,6 +200,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_FrameEffects\Blizzard_FrameEffects.lua"/-->
     <!--Script file="Blizzard_FramerateFrame\Blizzard_FramerateFrame.lua"/-->
     <!--Script file="Blizzard_FrameStack\Blizzard_FrameStack.lua"/-->
+    <!--Script file="Blizzard_FrameVisibilityUtils\Blizzard_FrameVisibilityUtils.lua"/-->
     <!-- This section is added for Blizzard_FrameXML by the Aurora XML Updater -->
     <!--Script file="Blizzard_FrameXML\Shared\Localization.lua"/-->
     <!--Script file="Blizzard_FrameXML\AchievementDisplayFrame.lua"/-->
@@ -275,6 +266,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_FrameXML\MotionSickness.lua"/-->
     <!--Script file="Blizzard_FrameXML\ArchaeologyProgressBar.lua"/-->
     <!--Script file="Blizzard_FrameXML\Mainline\Localization.lua"/-->
+    <!--Script file="Blizzard_FrameXML\PetHappiness.lua"/-->
     <!-- End of section added for Blizzard_FrameXML by the Aurora XML Updater -->
     <!-- This section is added for Blizzard_FrameXMLBase by the Aurora XML Updater -->
     <!--Script file="Blizzard_FrameXMLBase\IconDataProvider.lua"/-->
@@ -284,6 +276,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_FrameXMLBase\PowerDependencyLine.lua"/-->
     <!--Script file="Blizzard_FrameXMLBase\FlowContainer.lua"/-->
     <!--Script file="Blizzard_FrameXMLBase\PlayerMovementFrameFader.lua"/-->
+    <!--Script file="Blizzard_FrameXMLBase\Mainline\Constants.lua"/-->
     <Script file="Blizzard_FrameXMLBase\Shared\Constants.lua"/>
     <!--Script file="Blizzard_FrameXMLBase\Constants.lua"/-->
     <!--Script file="Blizzard_FrameXMLBase\Mainline\Localization.lua"/-->
@@ -294,6 +287,10 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_Game\Blizzard_Game.lua"/-->
     <Script file="Blizzard_GameMenu\Mainline\Blizzard_GameMenu.lua"/>
     <!--Script file="Blizzard_GameMenuEsc\Blizzard_GameMenuEsc.lua"/-->
+    <!--Script file="Blizzard_GamepadSharedUtility\Blizzard_GamepadSharedUtility.lua"/-->
+    <!--Script file="Blizzard_GamepadSharedUtilitySecure\Blizzard_GamepadSharedUtilitySecure.lua"/-->
+    <!--Script file="Blizzard_GamepadSmartNavigation\Blizzard_GamepadSmartNavigation.lua"/-->
+    <!--Script file="Blizzard_GamepadSoftCursor\Blizzard_GamepadSoftCursor.lua"/-->
     <Script file="Blizzard_GameTooltip\Mainline\Blizzard_GameTooltip.lua"/>
     <!-- This section is added for Blizzard_GarrisonBase by the Aurora XML Updater -->
     <Script file="Blizzard_GarrisonBase\GarrisonBaseUtils.lua"/>
@@ -316,8 +313,6 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_GroupFinder\Shared\LFGReadyCheck.lua"/-->
     <Script file="Blizzard_GroupFinder\Shared\RaidFinder.lua"/>
     <Script file="Blizzard_GroupFinder\Mainline\LFGList.lua"/>
-    <Script file="Blizzard_GroupFinder\Mainline\PvpPopup.lua"/>
-    <Script file="Blizzard_GroupFinder\Mainline\PVPHelper.lua"/>
     <!--Script file="Blizzard_GroupFinder\Shared\ScenarioFinder_Shared.lua"/-->
     <!--Script file="Blizzard_GroupFinder\Mainline\ScenarioFinder.lua"/-->
     <!--Script file="Blizzard_GroupFinder\Shared\ScenarioFinder.lua"/-->
@@ -355,7 +350,17 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_ItemUpgradeUI\Mainline\Blizzard_ItemUpgradeUI.lua"/>
     <!--Script file="Blizzard_Kiosk\Blizzard_Kiosk.lua"/-->
     <Script file="Blizzard_LandingSoulbinds\Blizzard_LandingSoulbinds.lua"/>
-    <!--Script file="Blizzard_LFGUtil\Blizzard_LFGUtil.lua"/-->
+    <!-- This section is added for Blizzard_LFGUtil by the Aurora XML Updater -->
+    <!--Script file="Blizzard_LFGUtil\Mainline\LFGEye.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\Constants.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGRole.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGInvitePopup.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGUtilShared.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGVoiceChatUtil.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Mainline\LFGUtil.lua"/-->
+    <Script file="Blizzard_LFGUtil\Mainline\PvpPopup.lua"/>
+    <Script file="Blizzard_LFGUtil\Mainline\PVPHelper.lua"/>
+    <!-- End of section added for Blizzard_LFGUtil by the Aurora XML Updater -->
     <!--Script file="Blizzard_LoadLocale\Blizzard_LoadLocale.lua"/-->
     <Script file="Blizzard_MacroUI\Mainline\Blizzard_MacroUI.lua"/>
     <Script file="Blizzard_MailFrame\Blizzard_MailFrame.lua"/>
@@ -457,6 +462,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedWidgetFrames\Blizzard_SharedWidgetFrames.lua"/-->
     <!-- This section is added for Blizzard_SharedXML by the Aurora XML Updater -->
     <!--Script file="Blizzard_SharedXML\Shared\LocalizationMachinery.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\GamepadConstants.lua"/-->
     <!--Script file="Blizzard_SharedXML\SharedConstants.lua"/-->
     <!--Script file="Blizzard_SharedXML\ColorUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\AddOnUtil.lua"/-->
@@ -465,6 +471,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedXML\LinkUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\InterfaceUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\UnitUtil.lua"/-->
+    <!--Script file="Blizzard_SharedXML\NameMaskingUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\AccountUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\GameRulesUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\Mainline\GameRulesUtil.lua"/-->
@@ -480,6 +487,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_SharedXML\NineSlice.lua"/>
     <!--Script file="Blizzard_SharedXML\EasingUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\BindingUtil.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Mainline\InputUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\InputUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\EventUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\RegionUtil.lua"/-->
@@ -501,9 +509,12 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedXML\PixelUtil.lua"/-->
     <!--Script file="Blizzard_SharedXML\TableBuilder.lua"/-->
     <!--Script file="Blizzard_SharedXML\NewFeatureLabel.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\SharedUtils.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\VASErrorLookup.lua"/-->
     <!--Script file="Blizzard_SharedXML\SelectableButton.lua"/-->
     <!--Script file="Blizzard_SharedXML\ButtonGroup.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\InputIcons\InputDeviceIconSetManager.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\InputIcons\InputIconTexture.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Button\CheckButtonTemplates.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Button\UIButtonTemplate.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Button\ThreeSliceButtonTemplate.lua"/-->
@@ -513,6 +524,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedXML\Shared\Frame\EventScrollFrame.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Frame\EventEditBox.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\FrameTemplate\RingedFrameTemplate.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\FrameTemplate\QuestPortraitFrameTemplate.lua"/-->
     <!--Script file="Blizzard_SharedXML\ScriptedAnimations\ScriptedAnimationEffects.lua"/-->
     <!--Script file="Blizzard_SharedXML\ScriptedAnimations\ScriptAnimatedModelSceneActor.lua"/-->
     <!--Script file="Blizzard_SharedXML\ScriptedAnimations\ScriptAnimatedEffectController.lua"/-->
@@ -589,6 +601,8 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedXML\CustomBindingButtonMixin.lua"/-->
     <!--Script file="Blizzard_SharedXML\CustomBindingButtonTemplate.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Tabs\MinimalTab.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\Tabs\RightSideTab.lua"/-->
+    <!--Script file="Blizzard_SharedXML\Shared\Tabs\SidePanelTabButton.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Button\UIPanelButtonTemplates.lua"/-->
     <!--Script file="Blizzard_SharedXML\Shared\Dialog\DialogTemplates.lua"/-->
     <!--Script file="Blizzard_SharedXML\DialogUtil.lua"/-->
@@ -654,6 +668,8 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_SharedXMLBase\CurveConstants.lua"/-->
     <!--Script file="Blizzard_SharedXMLBase\ForbiddenAspectTemplates.lua"/-->
     <!--Script file="Blizzard_SharedXMLBase\TimerUtil.lua"/-->
+    <!--Script file="Blizzard_SharedXMLBase\FocusEffects.lua"/-->
+    <!--Script file="Blizzard_SharedXMLBase\FocusEffectTemplates.lua"/-->
     <!-- End of section added for Blizzard_SharedXMLBase by the Aurora XML Updater -->
     <!--Script file="Blizzard_SharedXMLGame\Blizzard_SharedXMLGame.lua"/-->
     <!--Script file="Blizzard_SimpleCheckout\Blizzard_SimpleCheckout.lua"/-->
@@ -663,6 +679,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_Soulbinds\Blizzard_Soulbinds.lua"/>
     <Script file="Blizzard_SpellDiminishUI\Blizzard_SpellDiminishUI.lua"/>
     <!--Script file="Blizzard_SpellSearch\Blizzard_SpellSearch.lua"/-->
+    <!--Script file="Blizzard_SpellTypeIconOverlay\Blizzard_SpellTypeIconOverlay.lua"/-->
     <Script file="Blizzard_SplashFrame\Mainline\Blizzard_SplashFrame.lua"/>
     <Script file="Blizzard_StableUI\Mainline\Blizzard_StableUI.lua"/>
     <Script file="Blizzard_StaticPopup\Mainline\Blizzard_StaticPopup.lua"/>
@@ -673,6 +690,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_StaticPopup_Game\Mainline\GameDialog.lua"/>
     <Script file="Blizzard_StaticPopup_Game\Mainline\StaticPopupSpecial.lua"/>
     <!-- End of section added for Blizzard_StaticPopup_Game by the Aurora XML Updater -->
+    <!--Script file="Blizzard_StatusTrackingBar\Blizzard_StatusTrackingBar.lua"/-->
     <!--Script file="Blizzard_StatusTrayManager\Blizzard_StatusTrayManager.lua"/-->
     <!--Script file="Blizzard_StatusUI\Blizzard_StatusUI.lua"/-->
     <!--Script file="Blizzard_StoreUI\Blizzard_StoreUI.lua"/-->
@@ -702,9 +720,14 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_UIPanels_Game\Mainline\CastingBarFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\DressUpFrames.lua"/>
     <!--Script file="Blizzard_UIPanels_Game\Shared\ExtraAbilityContainer.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\CharacterFrameConstants.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Shared\CharacterFrameTabAPI.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\CharacterFrame.lua"/>
     <!--Script file="Blizzard_UIPanels_Game\Mainline\AzeritePaperDollItemOverlay.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\PaperDollFrameConstants.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\PaperDollFrame.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\Shared\PaperDollFrameStats.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\PaperDollFrameStats.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\ReputationFrame.lua"/>
     <!--Script file="Blizzard_UIPanels_Game\Mainline\FriendshipStatusBar.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\QuestFrameTemplates.lua"/-->
@@ -719,7 +742,9 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_UIPanels_Game\Mainline\GroupLootFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\ItemTextFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Shared\TaxiFrame.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\BankFrameTemplates.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\BankFrame.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\BankFrameRegistration.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\RoleSelectionTemplate.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\ItemRef.lua"/>
     <!--Script file="Blizzard_UIPanels_Game\Mainline\ItemRefHandlers.lua"/-->
@@ -734,9 +759,12 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_UIPanels_Game\Mainline\WorldMapFrameTemplates.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\WarCampaignTemplates.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\CampaignOverview.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\MapLegendFrameData.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\MapLegendFrame.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\EventScheduler.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\QuestMapFrameOverrides.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\QuestMapFrame.lua"/>
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\QuestMapFrameUtils.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\TabardModelControlButtonMixin.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\TabardFrame.lua"/>
     <Script file="Blizzard_UIPanels_Game\Mainline\GuildRegistrarFrame.lua"/>
@@ -745,6 +773,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_UIPanels_Game\Shared\GossipFrameShared.lua"/-->
     <Script file="Blizzard_UIPanels_Game\Mainline\GossipFrame.lua"/>
     <!--Script file="Blizzard_UIPanels_Game\Shared\VehicleSeatIndicator.lua"/-->
+    <!--Script file="Blizzard_UIPanels_Game\Mainline\PVPBanner.lua"/-->
     <!--Script file="Blizzard_UIPanels_Game\Mainline\Localization.lua"/-->
     <!-- End of section added for Blizzard_UIPanels_Game by the Aurora XML Updater -->
     <!-- This section is added for Blizzard_UIPanelTemplates by the Aurora XML Updater -->
@@ -752,6 +781,7 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <!--Script file="Blizzard_UIPanelTemplates\Shared\UIPanelSpellButtonFrame.lua"/-->
     <!--Script file="Blizzard_UIPanelTemplates\Shared\UIPanelTemplatesShared.lua"/-->
     <Script file="Blizzard_UIPanelTemplates\Mainline\UIPanelTemplates.lua"/>
+    <!--Script file="Blizzard_UIPanelTemplates\Mainline\UIPanelTemplatesOverrides.lua"/-->
     <!-- End of section added for Blizzard_UIPanelTemplates by the Aurora XML Updater -->
     <!-- This section is added for Blizzard_UIParent by the Aurora XML Updater -->
     <Script file="Blizzard_UIParent\Mainline\UIParent.lua"/>

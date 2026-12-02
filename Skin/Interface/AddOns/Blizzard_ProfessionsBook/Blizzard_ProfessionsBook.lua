@@ -33,28 +33,28 @@ do --[[ AddOns\Blizzard_ProfessionsBook ]]
         Base.CropIcon(CheckButton:GetHighlightTexture())
         Base.CropIcon(CheckButton:GetCheckedTexture())
     end
+    -- 12.1.7 moved the book onto parentKeys: the cards, the status bar art and
+    -- the icon border lost their globals, and professionName/statusBar/rank
+    -- became ProfessionName/StatusBar/Rank.
     function Skin.ProfessionStatusBarTemplate(StatusBar)
-        local name = StatusBar:GetName()
         Skin.FrameTypeStatusBar(StatusBar)
         StatusBar:SetStatusBarColor(Color.green:GetRGB())
 
         StatusBar:SetSize(115, 12)
         StatusBar.rankText:SetPoint("CENTER")
 
-        _G[name.."Left"]:Hide()
+        StatusBar.capLeft:Hide()
         StatusBar.capRight:SetAlpha(0)
 
-        _G[name.."BGLeft"]:Hide()
-        _G[name.."BGMiddle"]:Hide()
-        _G[name.."BGRight"]:Hide()
+        StatusBar.BGLeft:Hide()
+        StatusBar.BGMiddle:Hide()
+        StatusBar.BGRight:Hide()
     end
     function Skin.PrimaryProfessionTemplate(Frame)
-        local name = Frame:GetName()
-
-        Frame.professionName:SetPoint("TOPLEFT", Frame.icon, "TOPRIGHT", 12, 0)
+        Frame.ProfessionName:SetPoint("TOPLEFT", Frame.icon, "TOPRIGHT", 12, 0)
         Frame.missingHeader:SetTextColor(Color.white:GetRGB())
         Frame.missingText:SetTextColor(Color.grayLight:GetRGB())
-        _G[name.."IconBorder"]:Hide()
+        Frame.IconBorder:Hide()
 
         Frame.icon:ClearAllPoints()
         Frame.icon:SetPoint("TOPLEFT", 6, -6)
@@ -65,9 +65,9 @@ do --[[ AddOns\Blizzard_ProfessionsBook ]]
         Frame.SpellButton2:SetPoint("TOPRIGHT", -109, 0)
         Skin.ProfessionButtonTemplate(Frame.SpellButton1)
         Frame.SpellButton1:SetPoint("TOPLEFT", Frame.SpellButton2, "BOTTOMLEFT", 0, -3)
-        Skin.ProfessionStatusBarTemplate(Frame.statusBar)
-        Frame.statusBar:ClearAllPoints()
-        Frame.statusBar:SetPoint("BOTTOMLEFT", Frame.icon, "BOTTOMRIGHT", 9, 5)
+        Skin.ProfessionStatusBarTemplate(Frame.StatusBar)
+        Frame.StatusBar:ClearAllPoints()
+        Frame.StatusBar:SetPoint("BOTTOMLEFT", Frame.icon, "BOTTOMRIGHT", 9, 5)
 
         Frame.UnlearnButton:ClearAllPoints()
         Frame.UnlearnButton:SetPoint("BOTTOMRIGHT", Frame.icon)
@@ -75,10 +75,10 @@ do --[[ AddOns\Blizzard_ProfessionsBook ]]
     function Skin.SecondaryProfessionTemplate(Button)
         Skin.ProfessionButtonTemplate(Button.SpellButton1)
         Skin.ProfessionButtonTemplate(Button.SpellButton2)
-        Skin.ProfessionStatusBarTemplate(Button.statusBar)
-        Button.statusBar:SetPoint("BOTTOMLEFT", -10, 5)
+        Skin.ProfessionStatusBarTemplate(Button.StatusBar)
+        Button.StatusBar:SetPoint("BOTTOMLEFT", -10, 5)
 
-        Button.rank:SetPoint("BOTTOMLEFT", Button.statusBar, "TOPLEFT", 3, 4)
+        Button.Rank:SetPoint("BOTTOMLEFT", Button.StatusBar, "TOPLEFT", 3, 4)
         Button.missingHeader:SetTextColor(Color.white:GetRGB())
         Button.missingText:SetTextColor(Color.grayLight:GetRGB())
     end
@@ -132,7 +132,7 @@ function private.AddOns.Blizzard_ProfessionsBook()
     end
 
     -- Dark background for the content area
-    local ProfessionsContentFrame = _G.ProfessionsContentFrame
+    local ProfessionsContentFrame = ProfessionsBookFrame.ProfessionsContentFrame
     if ProfessionsContentFrame and not ProfessionsContentFrame._auroraBackground then
         local bg = ProfessionsContentFrame:CreateTexture(nil, "BACKGROUND", nil, -8)
         bg:SetColorTexture(Color.panelBg:GetRGB())
@@ -142,9 +142,9 @@ function private.AddOns.Blizzard_ProfessionsBook()
 
     local ProfessionsBookFrameInset = _G.ProfessionsBookFrameInset
     Skin.NineSlicePanelTemplate(ProfessionsBookFrameInset.NineSlice)
-    Skin.PrimaryProfessionTemplate(_G.PrimaryProfession1)
-    Skin.PrimaryProfessionTemplate(_G.PrimaryProfession2)
-    Skin.SecondaryProfessionTemplate(_G.SecondaryProfession1)
-    Skin.SecondaryProfessionTemplate(_G.SecondaryProfession2)
-    Skin.SecondaryProfessionTemplate(_G.SecondaryProfession3)
+    Skin.PrimaryProfessionTemplate(ProfessionsContentFrame.PrimaryProfession1)
+    Skin.PrimaryProfessionTemplate(ProfessionsContentFrame.PrimaryProfession2)
+    Skin.SecondaryProfessionTemplate(ProfessionsContentFrame.SecondaryProfession1)
+    Skin.SecondaryProfessionTemplate(ProfessionsContentFrame.SecondaryProfession2)
+    Skin.SecondaryProfessionTemplate(ProfessionsContentFrame.SecondaryProfession3)
 end

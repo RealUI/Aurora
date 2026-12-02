@@ -83,7 +83,7 @@ flavors = {
 # All other addons get a single {AddonName}\{AddonName}.lua entry.
 aurora_addons = ['Blizzard_FrameXML', 'Blizzard_FrameXMLBase', 'Blizzard_SharedXML', 'Blizzard_SharedXMLBase',
                  'Blizzard_UIPanels_Game', 'Blizzard_UnitPopup', 'Blizzard_UIParent',
-                 'Blizzard_GroupFinder', 'Blizzard_QuickJoin', 'Blizzard_ActionBar',
+                 'Blizzard_GroupFinder', 'Blizzard_LFGUtil', 'Blizzard_QuickJoin', 'Blizzard_ActionBar',
                  'Blizzard_MoneyFrame', 'Blizzard_UIPanelTemplates', 'Blizzard_GarrisonBase', 'Blizzard_ChatFrame',
                  'Blizzard_StaticPopup_Game', 'Blizzard_Menu', 'Blizzard_ChatFrameBase',
                  ]

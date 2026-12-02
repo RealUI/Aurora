@@ -32,9 +32,10 @@ function private.AddOns.Blizzard_ScriptErrorsFrame()
     ------------------------------------------------
     -- Close button (X) from UIPanelDialogTemplate
     ------------------------------------------------
-    local closeButton = frame.CloseButton or _G.ScriptErrorsFrameCloseButton
-    if closeButton then
-        Skin.UIPanelCloseButton(closeButton)
+    -- UIPanelDialogTemplate names it $parentClose. frame.CloseButton is the
+    -- text "Close" button below (renamed from frame.Close in 12.1.7).
+    if _G.ScriptErrorsFrameClose then
+        Skin.UIPanelCloseButton(_G.ScriptErrorsFrameClose)
     end
 
     ------------------------------------------------
@@ -49,8 +50,9 @@ function private.AddOns.Blizzard_ScriptErrorsFrame()
     if frame.Reload then
         Skin.UIPanelButtonTemplate(frame.Reload)
     end
-    if frame.Close then
-        Skin.UIPanelButtonTemplate(frame.Close)
+    local closeButton = frame.CloseButton or frame.Close
+    if closeButton then
+        Skin.UIPanelButtonTemplate(closeButton)
     end
 
     ------------------------------------------------
