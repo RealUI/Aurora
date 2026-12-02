@@ -157,6 +157,7 @@ function private.FrameXML.GameTooltip()
     Skin.SharedTooltipTemplate(_G.GameTooltip)
     Skin.SharedTooltipTemplate(_G.ShoppingTooltip1)
     Skin.SharedTooltipTemplate(_G.ShoppingTooltip2)
+    Skin.GameTooltipTemplate(_G.BuffFrameTooltip)
 
     Skin.GameTooltipTemplate(_G.EmbeddedItemTooltip)
     Skin.InternalEmbeddedItemTooltipTemplate(_G.EmbeddedItemTooltip.ItemTooltip)
