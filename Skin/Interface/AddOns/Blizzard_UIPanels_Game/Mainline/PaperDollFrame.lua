@@ -37,22 +37,24 @@ function private.FrameXML.PaperDollFrame()
     _G.CharacterModelScene:SetPoint("TOPLEFT", CharacterFrame.Inset, 45, -10)
     _G.CharacterModelScene:SetPoint("BOTTOMRIGHT", CharacterFrame.Inset, -45, 30)
 
-    _G.CharacterModelFrameBackgroundTopLeft:Hide()
-    _G.CharacterModelFrameBackgroundTopRight:Hide()
-    _G.CharacterModelFrameBackgroundBotLeft:Hide()
-    _G.CharacterModelFrameBackgroundBotRight:Hide()
+    -- Alpha, not Hide: since 12.1.7 PaperDollFrame_ShowSidebar calls Show()
+    -- on all of these on every sidebar tab switch.
+    _G.CharacterModelFrameBackgroundTopLeft:SetAlpha(0)
+    _G.CharacterModelFrameBackgroundTopRight:SetAlpha(0)
+    _G.CharacterModelFrameBackgroundBotLeft:SetAlpha(0)
+    _G.CharacterModelFrameBackgroundBotRight:SetAlpha(0)
 
-    _G.CharacterModelFrameBackgroundOverlay:Hide()
+    _G.CharacterModelFrameBackgroundOverlay:SetAlpha(0)
 
-    _G.PaperDollInnerBorderTopLeft:Hide()
-    _G.PaperDollInnerBorderTopRight:Hide()
-    _G.PaperDollInnerBorderBottomLeft:Hide()
-    _G.PaperDollInnerBorderBottomRight:Hide()
-    _G.PaperDollInnerBorderLeft:Hide()
-    _G.PaperDollInnerBorderRight:Hide()
-    _G.PaperDollInnerBorderTop:Hide()
-    _G.PaperDollInnerBorderBottom:Hide()
-    _G.PaperDollInnerBorderBottom2:Hide()
+    _G.PaperDollInnerBorderTopLeft:SetAlpha(0)
+    _G.PaperDollInnerBorderTopRight:SetAlpha(0)
+    _G.PaperDollInnerBorderBottomLeft:SetAlpha(0)
+    _G.PaperDollInnerBorderBottomRight:SetAlpha(0)
+    _G.PaperDollInnerBorderLeft:SetAlpha(0)
+    _G.PaperDollInnerBorderRight:SetAlpha(0)
+    _G.PaperDollInnerBorderTop:SetAlpha(0)
+    _G.PaperDollInnerBorderBottom:SetAlpha(0)
+    _G.PaperDollInnerBorderBottom2:SetAlpha(0)
 
 
     local EquipmentSlots = {
