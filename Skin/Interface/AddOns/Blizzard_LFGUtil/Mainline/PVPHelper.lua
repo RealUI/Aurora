@@ -28,9 +28,9 @@ end
 --do --[[ FrameXML\PVPHelper.xml ]]
 --end
 
--- FrameXML, not AddOns: "PVPHelper" is a file in Blizzard_GroupFinder, not an
--- addon, so as private.AddOns.PVPHelper (2c5d1d78 until 2026-10-04) it never
--- ran (B158).
+-- FrameXML, not AddOns: "PVPHelper" is a file in Blizzard_LFGUtil (in
+-- Blizzard_GroupFinder before 12.1.7 and Forever 69876), not an addon, so as
+-- private.AddOns.PVPHelper (2c5d1d78 until 2026-10-04) it never ran (B158).
 function private.FrameXML.PVPHelper()
 
     --[[ PVPFramePopup ]]--

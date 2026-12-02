@@ -323,7 +323,17 @@ https://raw.githubusercontent.com/Meorawr/wow-ui-schema/main/UI.xsd">
     <Script file="Blizzard_LandingSoulbinds\Blizzard_LandingSoulbinds.lua"/>
     <!--Script file="Blizzard_LegacyChallengeTracker\Blizzard_LegacyChallengeTracker.lua"/-->
     <Script file="Blizzard_LegacySystem\Blizzard_LegacySystem.lua"/>
-    <!--Script file="Blizzard_LFGUtil\Blizzard_LFGUtil.lua"/-->
+    <!-- This section is added for Blizzard_LFGUtil by the Aurora XML Updater -->
+    <!--Script file="Blizzard_LFGUtil\Mainline\LFGEye.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\Constants.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGRole.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGInvitePopup.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Shared\LFGUtilShared.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Mainline\LFGUtil.lua"/-->
+    <!--Script file="Blizzard_LFGUtil\Camelot\LFGUtil.lua"/--><!-- additive -->
+    <Script file="Blizzard_LFGUtil\Mainline\PvpPopup.lua"/>
+    <Script file="Blizzard_LFGUtil\Mainline\PVPHelper.lua"/>
+    <!-- End of section added for Blizzard_LFGUtil by the Aurora XML Updater -->
     <!--Script file="Blizzard_LoadLocale\Blizzard_LoadLocale.lua"/-->
     <Script file="Blizzard_MacroUI\Mainline\Blizzard_MacroUI.lua"/>
     <Script file="Blizzard_MailFrame\Blizzard_MailFrame.lua"/>
