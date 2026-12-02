@@ -11,10 +11,6 @@ local Hook, Skin = Aurora.Hook, Aurora.Skin
 local Color, Util = Aurora.Color, Aurora.Util
 
 do --[[ FrameXML\MailFrame.lua ]]
-    function Hook.MailFrame_UpdateTrialState(self)
-        local isTrialOrVeteran = _G.GameLimitedMode_IsActive()
-        _G.InboxTitleText:SetShown(not isTrialOrVeteran)
-    end
     function Hook.InboxFrame_Update()
         local numItems = _G.GetInboxNumItems()
         local index = ((_G.InboxFrame.pageNum - 1) * _G.INBOXITEMS_TO_DISPLAY) + 1
@@ -179,21 +175,21 @@ end
 
 
 function private.FrameXML.MailFrame()
-    -- No trial accounts on WoW Forever: MailFrame_UpdateTrialState does not
-    -- exist there. Guard before the other hooks so one absence does not cost
-    -- the whole mail skin.
-    if type(_G.MailFrame_UpdateTrialState) == "function" then
-        _G.hooksecurefunc("MailFrame_UpdateTrialState", Hook.MailFrame_UpdateTrialState)
-    end
-    -- Forever keeps SendMailFrame_Update but not InboxFrame_Update or
-    -- OpenMail_Update. Guarded individually so one absence does not cost the
-    -- other hooks or the rest of the mail skin below.
+    -- Retail 12.1.7 and Forever turned InboxFrame_Update and OpenMail_Update
+    -- into InboxMixin:Update and OpenMailMixin:Update; the globals are kept
+    -- for older clients. The wrappers look Hook.* up on every call, because
+    -- RealUI_Skins post-hooks Hook.InboxFrame_Update (Open Checked).
+    -- No trial-state hook: it showed InboxTitleText, which no client has.
     if type(_G.InboxFrame_Update) == "function" then
         _G.hooksecurefunc("InboxFrame_Update", Hook.InboxFrame_Update)
+    elseif _G.InboxFrame.Update then
+        _G.hooksecurefunc(_G.InboxFrame, "Update", function() Hook.InboxFrame_Update() end)
     end
     _G.hooksecurefunc("SendMailFrame_Update", Hook.SendMailFrame_Update)
     if type(_G.OpenMail_Update) == "function" then
         _G.hooksecurefunc("OpenMail_Update", Hook.OpenMail_Update)
+    elseif _G.OpenMailFrame.Update then
+        _G.hooksecurefunc(_G.OpenMailFrame, "Update", function() Hook.OpenMail_Update() end)
     end
 
     ---------------
