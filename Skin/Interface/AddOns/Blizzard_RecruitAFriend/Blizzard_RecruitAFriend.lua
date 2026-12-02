@@ -58,8 +58,15 @@ function private.FrameXML.RecruitAFriendFrame()
     RecruitAFriendRewardsFrame.Bracket_TopRight:Hide()
     RecruitAFriendRewardsFrame.Bracket_BottomRight:Hide()
     RecruitAFriendRewardsFrame.Bracket_BottomLeft:Hide()
-    RecruitAFriendRewardsFrame.Background:SetTexture(nil)
-    RecruitAFriendRewardsFrame.Background:SetColorTexture(Color.black.r, Color.black.g, Color.black.b, 0.75)
+    --[[ B299: the parchment came back over the old colour texture. Blizzard's
+        UpdateBackground sets the atlas on Background again on every Refresh
+        (RecruitAFriendFrame.lua:1086-1090, called at :1161; Refresh runs
+        from OnShow, :1066-1071, and from UpdateRAFInfo, :400-401; retail
+        12.1.7, the same lines on Forever 1.60.1). A region's alpha survives
+        SetAtlas, so alpha 0, set once, keeps it out of sight with no hook.
+        Not hidden: the reward frames anchor to it (:1138-1142) and the frame
+        is a ResizeLayoutFrame. The dark fill comes from the Border below. ]]
+    RecruitAFriendRewardsFrame.Background:SetAlpha(0)
 
     -- Hook.ObjectPoolMixin removed in 11.0.0 (private API).
     -- RecruitAFriendRewardMixin:Setup is called on every Acquire, so hook it
@@ -70,7 +77,10 @@ function private.FrameXML.RecruitAFriendFrame()
         end
     end)
 
-    Skin.DialogBorderNoCenterTemplate(RecruitAFriendRewardsFrame.Border)
+    -- B299: the fill, in the frame colour at 0.8 as the recruitment dialog's
+    -- border (below). It stays inside the 10-unit offsets: the centre is
+    -- anchored between the corner pieces.
+    Skin.DialogBorderTranslucentTemplate(RecruitAFriendRewardsFrame.Border)
     RecruitAFriendRewardsFrame.Border:SetBackdropOption("offsets", {
         left = 10,
         right = 10,
