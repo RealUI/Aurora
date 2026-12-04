@@ -663,8 +663,13 @@ do --[[ SharedXML\SharedUIPanelTemplates.xml ]]
         as addon-modified at the C level:
           FORBIDDEN: Base.SetBackdrop / Base.CreateBackdrop (mass table writes
             of BackdropMixin methods), Skin.FrameTypeFrame, Skin.FrameTypeButton
-            (SetButtonColor/GetButtonColor table writes + Base.SetHighlight →
-            HookScript), CreateTexture, CreateLine, CreateFrame, frame[key]=value,
+            (Base.SetBackdrop on the button through Skin.SetButtonColor,
+            Base.SetHighlight → HookScript, and a hooksecurefunc on the
+            button's own Disable, Enable and SetEnabled (Repaint, Skin/skin.lua,
+            which recolours the backdrop inside Blizzard's calls); since B261
+            Layer 1 its state is kept in Aurora's weak-keyed store, not on the
+            button),
+            CreateTexture, CreateLine, CreateFrame, frame[key]=value,
             HookScript, Skin.NineSlicePanelTemplate (_auroraNineSlice write +
             Base.SetBackdrop).
           SAFE: hooksecurefunc (via Util.Mixin), Hide, SetAlpha, SetTexture,
