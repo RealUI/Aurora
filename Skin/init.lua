@@ -174,7 +174,8 @@ end
 -- flavor files to call.
 private.SharedSkins = {}
 
--- Every skin that failed under pcall this session, for /aurora skinaudit.
+-- Every skin that failed under pcall this session, for /aurora skinaudit and
+-- (through Aurora.GetSkinFailures) /realdev skinaudit.
 -- Skins run behind pcall so one bad frame reference cannot take down the rest,
 -- which means failures are otherwise silent. On a new client flavor that
 -- silence is the problem, not the protection.
@@ -185,6 +186,22 @@ local function RecordSkinFailure(kind, name, err)
         name = name,
         err = tostring(err),
     })
+end
+
+-- A copy of the failure list for other addons. Under RealUI, Aurora loads
+-- through RealUI_Skins without gui.lua, so /aurora skinaudit is not there and
+-- RealUI_Dev reads the list here instead.
+function Aurora.GetSkinFailures()
+    local copy = {}
+    for i = 1, #private.skinFailures do
+        local failure = private.skinFailures[i]
+        copy[i] = {
+            kind = failure.kind,
+            name = failure.name,
+            err = failure.err,
+        }
+    end
+    return copy
 end
 
 
