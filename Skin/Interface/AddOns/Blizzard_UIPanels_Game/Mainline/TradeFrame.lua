@@ -39,11 +39,14 @@ function private.FrameXML.TradeFrame()
         Skin.InsetFrameTemplate(_G[prefix.."EnchantInset"])
 
         prefix = prefix.."Item"
+        -- Blizzard's own rows (-89 start, -7 apart, -28 before the enchant
+        -- slot). The player's gold input is forbidden and cannot move, and it
+        -- sits at -61 to about -81, so the slots start below it.
         local xOfs, yOfs
         if user == "Player" then
-            xOfs, yOfs = 11, -70
+            xOfs, yOfs = 11, -89
         else
-            xOfs, yOfs = 183, -70
+            xOfs, yOfs = 183, -89
         end
 
         for i = 1, _G.MAX_TRADE_ITEMS do
@@ -67,14 +70,14 @@ function private.FrameXML.TradeFrame()
             if i == 1 then
                 frame:SetPoint("TOPLEFT", xOfs, yOfs)
             elseif i == 7 then
-                frame:SetPoint("TOPLEFT", _G[prefix .. i - 1], "BOTTOMLEFT", 0, -27)
+                frame:SetPoint("TOPLEFT", _G[prefix .. i - 1], "BOTTOMLEFT", 0, -28)
                 local icon = _G.select(4, frame:GetRegions())
                 icon:SetTexture([[Interface/Icons/INV_Potion_07]])
                 icon:SetTexCoord(.08, .92, .08, .92)
                 icon:SetDesaturated(true)
                 icon:SetAllPoints(itemButton.icon)
             else
-                frame:SetPoint("TOPLEFT", _G[prefix .. i - 1], "BOTTOMLEFT", 0, -11)
+                frame:SetPoint("TOPLEFT", _G[prefix .. i - 1], "BOTTOMLEFT", 0, -7)
             end
             itemButton._auroraNameBG = bg
         end
@@ -97,15 +100,11 @@ function private.FrameXML.TradeFrame()
     _G.TradeFramePlayerNameText:SetPoint("TOPLEFT", _G.TradeFrame, "TOPLEFT", 0, 0)
     _G.TradeFramePlayerNameText:SetPoint("BOTTOMRIGHT", _G.TradeFrame, "TOPLEFT", 172, -29)
 
-    -- The item slots start at -70 here (SkinTradeItems), above Blizzard's
-    -- money input (-61 down to about -81), so the gold fields sat on the first
-    -- slot. Mirror the recipient's money box: one row under the title bar.
+    -- TradePlayerInputMoneyFrame is NOT touched: Blizzard forbids it
+    -- (TradeFrame_OnLoad SetForbidden, since 11.1.0, Forever too) and any call
+    -- on it from addon code errors with "bad self", which stopped this whole
+    -- skin. Its inset stays in Blizzard's band (-58 to -82) around it.
     Skin.InsetFrameTemplate(_G.TradePlayerInputMoneyInset)
-    _G.TradePlayerInputMoneyInset:ClearAllPoints()
-    _G.TradePlayerInputMoneyInset:SetPoint("TOPLEFT", 5, -(private.FRAME_TITLE_HEIGHT + 13))
-    _G.TradePlayerInputMoneyInset:SetSize(160, 22)
-    _G.TradePlayerInputMoneyFrame:ClearAllPoints()
-    _G.TradePlayerInputMoneyFrame:SetPoint("TOPLEFT", 11, -(private.FRAME_TITLE_HEIGHT + 16))
 
     SkinHighlightFrames("Player")
     SkinTradeItems("Player")
@@ -128,11 +127,8 @@ function private.FrameXML.TradeFrame()
     _G.TradeFrameRecipientNameText:SetPoint("BOTTOMRIGHT", _G.TradeFrame, "TOPRIGHT", 0, -29)
 
     Skin.InsetFrameTemplate(_G.TradeRecipientMoneyInset)
+    -- Blizzard's anchors, the same band as the player's gold input.
     Skin.ThinGoldEdgeTemplate(_G.TradeRecipientMoneyBg)
-    _G.TradeRecipientMoneyBg:ClearAllPoints()
-    _G.TradeRecipientMoneyBg:SetPoint("TOPRIGHT", -5, -(private.FRAME_TITLE_HEIGHT + 13))
-    _G.TradeRecipientMoneyBg:SetSize(160, 22)
-    _G.TradeRecipientMoneyFrame:SetPoint("TOPRIGHT", 0, -(private.FRAME_TITLE_HEIGHT + 18))
 
     SkinHighlightFrames("Recipient")
     SkinTradeItems("Recipient")
