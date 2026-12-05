@@ -1,4 +1,43 @@
-﻿## [12.1.7.0] ##
+﻿## [12.1.7.1] ##
+### Added ###
+
+  * add: **a button API for skins and addons built on Aurora.** `Skin.SetButtonColor`, `Skin.GetButtonColor`, `Skin.SetButtonTextures` and `Skin.GetButtonTextures` keep a button's skin state in Aurora's own weak-keyed table, and `Skin.GetItemButtonBorder` returns an item button's icon border. Use them instead of the `SetButtonColor`/`GetButtonColor` methods and the `_aurora*` fields that used to sit on the button; the legacy `Reskin` still forwards the two methods for old skins [all]
+  * add: `Skin.TaintSafeFrameTypeButton`, the taint-safe button skin: its states are drawn on a frame of Aurora's own ("panel") or with widget calls only ("flat"), and nothing is written onto the button. For buttons that a protected or secret-value path enables or disables. The `TaintSafe` button templates draw through it, the gradient option reaches the panel, and the panel takes an optional backdrop sublevel [all]
+  * add: dev: `/aurora` passes the rest of the line to a command; `buttonscan` takes a dotted path as its root and counts skinned buttons from the button store [shared]
+  * add: `Aurora.GetSkinFailures()` returns a copy of the list of skins that failed this session. Under RealUI, where `/aurora skinaudit` is absent, `/realdev skinaudit` reads it [shared]
+
+### Fixed ###
+
+  * fix: **Aurora keeps its button state off Blizzard's buttons.** `Skin.FrameTypeButton` no longer stores state, plants methods or sets fields on the button. The `Enable`, `Disable` and `SetEnabled` hooks it still puts on each button read the state from Aurora's weak-keyed table and only recolour the backdrop and textures Aurora made. The buttons listed below, which a protected update enables or disables, moved to `Skin.TaintSafeFrameTypeButton`. `Base.SetHighlight`, the shared templates, drop-down menus, scroll bars, tabs and the other button skins use the new API [all]
+  * fix: these buttons use the taint-safe skin: the quest frame's complete, continue, accept and close buttons; quest details and the quest popup's abandon, share and track; the loot window's close button; guild member remove and invite; the raid window's group buttons, slots and group frames; quick keybind mode; the game menu; Report; the ready check; the role poll; the override bar's spell and pitch buttons; talents and spell book buttons; the professions book's close button; the friends list invite button; Convert to Raid; the cooldown settings undo button; Recruit-a-Friend claim and link [mainline/forever]
+  * fix: the group finder's sign up and start group buttons, the arena skirmish requeue button, and the dungeon finder's find group, role check and backfill buttons use the taint-safe skin [mainline]
+  * fix: the raid finder's find raid and leave queue buttons use the taint-safe skin [mainline/mists]
+  * fix: the group finder's sign up and start group buttons, the LFG list's sign up, accept and delist buttons, the premade group's List Group and Back, the PvP queue and join buttons, the War Games start button, the dungeon ready dialog's enter and leave, the dungeon finder's find group and role check, the scenario finder's find group, and the spell book's page and close buttons use the taint-safe skin [mists]
+  * fix: the quest log's abandon and share buttons and both its scroll bars, the spell book's page and close buttons, the spell buttons and the spell ranks box (no backdrop on the protected spell book), and the battleground join button use the taint-safe skin [vanilla/tbc]
+  * fix: the quest frame's complete, continue and accept buttons, the game menu and Convert to Raid use the taint-safe skin [vanilla/tbc/mists]
+  * fix: the search options dropdown on the Talents tab is skinned [forever]
+  * fix: the Recruit-a-Friend rewards pane keeps its dark fill: the parchment Blizzard sets again on every refresh is hidden [mainline/forever]
+  * fix: the quest map no longer skins the quest frame's Continue button a second time [mainline/forever]
+  * fix: `Skin.FrameTypeButton` leaves a button on the taint-safe skin alone and returns false [all]
+  * fix: tab label hooks leave tabs that keep Blizzard's art alone [vanilla/tbc/mists]
+  * fix: **the trade window is skinned in full again.** 12.1.5.5 moved your gold input, which Blizzard forbids addons to touch, and the error stopped the skin halfway. Both gold fields stay where Blizzard puts them and the item slots follow Blizzard's rows below them [mainline/forever]
+  * fix: **the damage meter is skinned:** flat header, background and bars, Aurora's minimize arrow, type dropdown arrow and settings gear, and a session window opened later is skinned too. Nothing is written on the damage meter frame itself, which is an Edit Mode system [mainline/forever]
+  * fix: zone ability buttons, such as Dungeon Assistance in a follower dungeon, are skinned, also when the ability is already up at login or reload [mainline/forever]
+  * fix: speech bubbles lose Blizzard's rounded border around Aurora's black fill, and an NPC's speech bubble no longer errors when its name is coloured [mainline/forever]
+  * fix: toast bands use the windows' frame alpha, where they were fainter, and the New Recipe Learned and specialization toasts have square icons [mainline/forever]
+  * fix: expand/collapse buttons no longer error when Blizzard gives them a texture file ID the skin does not know [mainline/forever]
+  * fix: when the raid window is skinned late during combat, its groups are placed once combat ends instead of the move being blocked [mainline/forever]
+  * fix: **the equipment manager is skinned:** the set list pane, its rows, the New Set button and the icon picker lose Camelot's art, and Equip and Save get the three-slice button skin [forever]
+  * fix: the character frame's slot popout arrows are slim arrows on the slot side, pointing back while the popout is open, instead of large orange blocks. The popouts stay where Camelot anchors them; the right column and bottom row no longer collapse [forever]
+
+### Changed ###
+
+  * chg: **left as Blizzard's art on purpose**, because the game redraws them on every update: the chat windows' scroll bar and jump-to-bottom button, the loot window's scroll bar, the Recruit-a-Friend recruit list's scroll bar, and the tab strips of the talents and spell book window [mainline/forever]; the group finder's search results scroll bar [mainline/mists]; the spell book's bottom tabs [vanilla/tbc/mists]
+  * chg: the marks and texture references Aurora kept on Blizzard's frames for its own bookkeeping (icon backgrounds, hook-once flags, tab and portrait marks, the chat edit box header hook) are kept in Aurora's own tables, with a getter for other skins [all]
+  * chg: removed skins that no manifest loaded: the end-of-match, Plunderstorm prematch, item belt and world loot list, and classic raid frame skins [shared]; the unused `ScrollingFlatPanelTemplate` skin [mainline/forever]; the theme engine's frame-pattern route, which nothing called [all]
+
+
+## [12.1.7.0] ##
 ### Added ###
 
   * add: the buff tooltip and the loot history's item tooltip, both new in 12.1.7, get the taint-safe tooltip skin [mainline/forever]
