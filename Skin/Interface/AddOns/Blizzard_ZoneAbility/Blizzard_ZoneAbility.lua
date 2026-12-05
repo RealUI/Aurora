@@ -9,37 +9,45 @@ local Aurora = private.Aurora
 local Base = Aurora.Base
 local Skin = Aurora.Skin
 
+-- The spell buttons are pooled (ManagedLayoutFrameMixin:SetContents releases
+-- and re-acquires them) and they cast, so each one is skinned once and in
+-- place: no keys on the button, no geometry, no regions created on it. The
+-- "skinned" mark lives here, weak-keyed.
+local skinned = setmetatable({}, {__mode = "k"})
+
 --do --[[ FrameXML\ZoneAbility.lua ]]
 --end
 
 do --[[ FrameXML\ZoneAbility.xml ]]
     function Skin.ZoneAbilityFrameTemplate(Frame)
         Frame.Style:Hide()
-        -- contentFramePool is created by ManagedLayoutFrameMixin:SetTemplate during OnLoad.
-        -- Hook.ObjectPoolMixin removed in 11.0.0; hook the button mixin's OnLoad instead.
     end
     function Skin.ZoneAbilityFrameSpellButtonTemplate(Button)
-        --Button.Icon:SetTexture(private.textures.plain)
-        Base.CropIcon(Button.Icon, Button)
-
-        Button.Count:SetPoint("TOPLEFT", -5, 5)
-        Button.Cooldown:ClearAllPoints()
-        Button.Cooldown:SetPoint("TOPLEFT", Button.Icon, 2, -2)
-        Button.Cooldown:SetPoint("BOTTOMRIGHT", Button.Icon, -2, 2)
-
-        if Button.ChargeCooldown then
-            Button.ChargeCooldown:ClearAllPoints()
-            Button.ChargeCooldown:SetPoint("TOPLEFT", Button.Icon, 2, -2)
-            Button.ChargeCooldown:SetPoint("BOTTOMRIGHT", Button.Icon, -2, 2)
-        end
-
+        Base.CropIcon(Button.Icon)
         Button.NormalTexture:SetTexture("")
         Base.CropIcon(Button:GetHighlightTexture())
-        --Base.CropIcon(Button:GetCheckedTexture())
+    end
+end
+
+local function SkinActiveButtons(container)
+    for button in container:EnumerateActive() do
+        if not skinned[button] then
+            skinned[button] = true
+            Skin.ZoneAbilityFrameSpellButtonTemplate(button)
+        end
     end
 end
 
 function private.FrameXML.ZoneAbility()
-    Skin.ZoneAbilityFrameTemplate(_G.ZoneAbilityFrame)
-    _G.hooksecurefunc(_G.ZoneAbilityFrameSpellButtonMixin, "OnLoad", Skin.ZoneAbilityFrameSpellButtonTemplate)
+    local Frame = _G.ZoneAbilityFrame
+    Skin.ZoneAbilityFrameTemplate(Frame)
+
+    -- Buttons made before Aurora loaded (an ability already up at login or
+    -- reload: ZoneAbilityFrameMixin:OnLoad fills the container at once).
+    local container = Frame.SpellButtonContainer
+    SkinActiveButtons(container)
+
+    -- Every later button passes through the container's own fill. The hook is
+    -- on the frame, not the mixin, and Acquire is left alone (B167).
+    _G.hooksecurefunc(container, "SetContents", SkinActiveButtons)
 end
