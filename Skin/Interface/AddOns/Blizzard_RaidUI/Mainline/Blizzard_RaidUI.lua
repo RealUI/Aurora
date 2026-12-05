@@ -147,8 +147,30 @@ end
 function private.AddOns.Blizzard_RaidUI()
     _G.hooksecurefunc("RaidGroupFrame_Update", Hook.RaidGroupFrame_Update)
 
-    _G.RaidGroup1:SetPoint("TOPLEFT", 5, -58)
-    _G.RaidGroup2:SetPoint("LEFT", _G.RaidGroup1, "RIGHT", 4, 0)
+    --[[ B292. A group with an occupied slot is protected in a raid (see
+        Skin.RaidGroupTemplate above), and SetPoint is a protected function.
+        In the normal order this runs inside the raid window's load, before
+        the first roster update, so no group is protected yet. When the skin
+        runs late (Skin/init.lua's catch-up passes) in combat with a raid
+        formed, the two calls would be blocked; both wait for the end of
+        combat instead, together, so group 2 never sits beside a group 1 that
+        has not moved. Out of combat a protected frame may be moved. ]]
+    local function PlaceRaidGroups()
+        _G.RaidGroup1:SetPoint("TOPLEFT", 5, -58)
+        _G.RaidGroup2:SetPoint("LEFT", _G.RaidGroup1, "RIGHT", 4, 0)
+    end
+    if _G.InCombatLockdown() then
+        local deferred = _G.CreateFrame("Frame")
+        deferred:RegisterEvent("PLAYER_REGEN_ENABLED")
+        deferred:SetScript("OnEvent", function(self)
+            self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            self:SetScript("OnEvent", nil)
+            PlaceRaidGroups()
+        end)
+    else
+        PlaceRaidGroups()
+    end
+
     for groupID = 1, _G.NUM_RAID_GROUPS do
         Skin.RaidGroupTemplate(_G["RaidGroup"..groupID])
     end
