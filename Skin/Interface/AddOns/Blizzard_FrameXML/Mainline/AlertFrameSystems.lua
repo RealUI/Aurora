@@ -8,7 +8,7 @@ if private.shouldSkip() then return end
 local Aurora = private.Aurora
 local Base = Aurora.Base
 local Hook, Skin = Aurora.Hook, Aurora.Skin
-local Color = Aurora.Color
+local Color, Util = Aurora.Color, Aurora.Util
 
 do --[[ FrameXML\AlertFrameSystems.lua ]]
     -- The setters run inside the alert's SetUp (or Coalesce), before Blizzard
@@ -40,7 +40,9 @@ do --[[ FrameXML\AlertFrameSystems.xml ]]
         Blizzard's ADD-mode glow and shine flashes are left as they are. ]]
     local styled = setmetatable({}, {__mode = "k"})
 
-    -- Shape an existing texture into a flat Color.frame band with vertex
+    -- Shape an existing texture into a flat Color.frame band, at the frame
+    -- alpha the windows use (Util.GetFrameAlpha: RealUI's frame colour alpha,
+    -- or AuroraConfig.alpha standalone), with vertex
     -- offsets (1 upper-left, 2 lower-left, 3 upper-right, 4 lower-right), so
     -- the region keeps its size and anchors. Both rects are in the alert's
     -- space from its top-left corner, y downwards: the region's own rect, then
@@ -49,7 +51,7 @@ do --[[ FrameXML\AlertFrameSystems.xml ]]
     -- where the icon is drawn above it the band sits behind icon and text.
     local function SetBand(texture, rectLeft, rectTop, rectRight, rectBottom, left, top, right, bottom)
         local r, g, b = Color.frame:GetRGB()
-        texture:SetColorTexture(r, g, b, Color.frame.a)
+        texture:SetColorTexture(r, g, b, Util.GetFrameAlpha())
         texture:SetVertexOffset(1, left - rectLeft, rectTop - top)
         texture:SetVertexOffset(2, left - rectLeft, rectBottom - bottom)
         texture:SetVertexOffset(3, right - rectRight, rectTop - top)
@@ -415,9 +417,12 @@ do --[[ FrameXML\AlertFrameSystems.xml ]]
     Skin.NewCosmeticAlertFrameTemplate     = Skin.ItemAlertFrameTemplate
 
     -- Recipes and specializations: recipetoast-bg (drawn above the 64px icon
-    -- at LEFT 18,0) becomes a band right of the icon, as tall as it. SetUp
-    -- masks the icon round on every show, so it stays round. Once.
+    -- at LEFT 18,0) becomes a band right of the icon, as tall as it, once.
+    -- SetUp masks the icon round (SetMask) on every show, so the mask is
+    -- dropped and the icon cropped square on every show, as on other toasts.
     function Skin.NewRecipeLearnedAlertFrameTemplate(ContainedAlertFrame)
+        Base.CropCircularIcon(ContainedAlertFrame.Icon)
+
         if styled[ContainedAlertFrame] then return end
         styled[ContainedAlertFrame] = true
 
