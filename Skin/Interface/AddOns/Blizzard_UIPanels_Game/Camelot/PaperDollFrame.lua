@@ -2,7 +2,7 @@ local _, private = ...
 if private.shouldSkip() then return end
 
 --[[ Lua Globals ]]
--- luacheck: globals next
+-- luacheck: globals next setmetatable
 
 --[[ Core ]]
 local Aurora = private.Aurora
@@ -24,6 +24,80 @@ local Hook, Skin = Aurora.Hook, Aurora.Skin
 -- that did re-anchor the sidebar tabs and the model scene pushed the tabs
 -- clean outside the panel. Skin in place; revisit positioning only with the
 -- panel in front of you.
+
+--[[ Equipment manager (B346) ]]
+-- Camelot's pane, its rows and New Set button carry art retail does not, and
+-- GearManagerPopupFrame (the icon picker) had no skin call. None of these is
+-- a secure frame; the rows are pooled by the pane's ScrollBox, so each one is
+-- skinned once, marked in the weak table below, and nothing is re-anchored.
+local skinnedSetButtons = setmetatable({}, { __mode = "k" })
+local callbackOwner = {}
+
+-- Unnamed, keyless Camelot textures, matched by atlas. Blizzard sets these
+-- once in XML and never re-atlases them.
+local CLEARED_ATLASES = {
+    ["UI-Character-Info-ScrollLine"] = true,        -- pane, under the list
+    ["UI-Character-Info-OutfitCard"] = true,        -- row card
+    ["UI-Character-Info-OutfitIcon-Frame"] = true,  -- row icon frame
+}
+
+local function ClearAtlasRegions(frame)
+    for _, region in next, {frame:GetRegions()} do
+        if region:IsObjectType("Texture") then
+            local atlas = region:GetAtlas()
+            if atlas and CLEARED_ATLASES[atlas] then
+                region:SetTexture("")
+            end
+        end
+    end
+end
+
+local function SkinGearSetButton(button)
+    if not button or skinnedSetButtons[button] then return end
+    skinnedSetButtons[button] = true
+
+    ClearAtlasRegions(button)
+    -- HighlightBar and SelectedBar flat, the icon cropped. Blizzard only
+    -- shows and hides the bars and only sets the icon's texture.
+    Skin.GearSetButtonTemplate(button)
+end
+
+local function OnAcquiredSetButton(_, button)
+    SkinGearSetButton(button)
+end
+
+local function SkinEquipmentManager()
+    local pane = _G.PaperDollFrame.EquipmentManagerPane
+    if pane then
+        -- The common-insideframe plate, as on the title pane (shared skin).
+        if pane.Border then
+            pane.Border:SetAlpha(0)
+        end
+        ClearAtlasRegions(pane)
+
+        -- PaperDollTertiaryButtonTemplate: its only art is StateTexture, which
+        -- OnButtonStateChanged re-atlases but never shows again once hidden.
+        local newSet = pane.NewSet
+        if newSet then
+            if newSet.StateTexture then
+                newSet.StateTexture:Hide()
+            end
+            Skin.FrameTypeButton(newSet)
+        end
+
+        local scrollBox = pane.ScrollBox
+        if scrollBox then
+            scrollBox:ForEachFrame(SkinGearSetButton)
+            _G.ScrollUtil.AddAcquiredFrameCallback(scrollBox, OnAcquiredSetButton, callbackOwner)
+        end
+    end
+
+    -- Same template as the macro and guild bank icon pickers.
+    local popup = _G.GearManagerPopupFrame
+    if popup then
+        Skin.IconSelectorPopupFrameTemplate(popup)
+    end
+end
 
 function private.FrameXML.PaperDollFrame()
     _G.hooksecurefunc("PaperDollFrame_SetLevel", Hook.PaperDollFrame_SetLevel)
@@ -56,6 +130,7 @@ function private.FrameXML.PaperDollFrame()
     end
 
     private.SharedSkins.PaperDollPanes()
+    SkinEquipmentManager()
 
     -- CharacterModelScene is not re-anchored either. The retail insets
     -- (45/-10, -45/30) are measured against CharacterFrame.Inset; applying them
