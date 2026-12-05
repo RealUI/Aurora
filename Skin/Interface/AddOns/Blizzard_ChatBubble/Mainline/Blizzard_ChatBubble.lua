@@ -2,12 +2,16 @@ local _, private = ...
 if private.shouldSkip() then return end
 
 --[[ Lua Globals ]]
--- luacheck: globals next
+-- luacheck: globals next ipairs setmetatable
 
 --[[ Core ]]
 local Aurora = private.Aurora
 local Hook, Skin = Aurora.Hook, Aurora.Skin
 local Color = Aurora.Color
+
+-- The name line of each skinned bubble, keyed by the bubble; also the
+-- "skinned" mark. Kept here, not as a field on Blizzard's bubble frame.
+local bubbleNames = setmetatable({}, { __mode = "k" })
 
 local function GetSafeSenderName(sender)
     if _G.issecretvalue(sender) or _G.issecrettable(sender) then
@@ -57,7 +61,7 @@ do --[[ FrameXML\Backdrop.lua ]]
         for index = 1, #chatbubbles do
             chatbubble = chatbubbles[index]:GetChildren()
 
-            if not chatbubble._auroraName then
+            if not bubbleNames[chatbubble] then
                 Skin.ChatBubbleTemplate(chatbubble)
             end
 
@@ -69,14 +73,20 @@ do --[[ FrameXML\Backdrop.lua ]]
     end
 
     function Hook.ChatBubble_SetName(chatbubble, guid, name)
-        local color
-        if guid ~= nil and guid ~= "" then
+        local nameText = bubbleNames[chatbubble]
+        if not nameText then return end
+
+        -- A creature GUID (CHAT_MSG_MONSTER_*) has no class, and a secret GUID
+        -- cannot be compared: both take the default colour.
+        local color = defaultColor
+        if guid ~= nil and not _G.issecretvalue(guid) and guid ~= "" then
             local _, class = _G.GetPlayerInfoByGUID(guid)
-            color = _G.CUSTOM_CLASS_COLORS[class].colorStr
-        else
-            color = defaultColor
+            local classColor = class and _G.CUSTOM_CLASS_COLORS[class]
+            if classColor then
+                color = classColor.colorStr
+            end
         end
-        chatbubble._auroraName:SetFormattedText("|c%s%s|r", color, name)
+        nameText:SetFormattedText("|c%s%s|r", color, name)
     end
     function Hook.ChatBubble_OnEvent(self, event, msg, sender, _, _, _, _, _, _, _, _, _, guid)
         if _G.GetCVarBool(chatBubbleEvents[event]) then
@@ -100,14 +110,27 @@ do --[[ FrameXML\Backdrop.lua ]]
 end
 
 do --[[ FrameXML\ChatBubbleTemplates.xml ]]
+    -- The bubble is a NineSlicePanelTemplate frame (layout "ChatBubble") that
+    -- the client pools and reuses. NineSliceUtil.ApplyLayout runs only in its
+    -- OnLoad, so the pieces stay cleared once SetTexture("") has run.
+    local nineSlicePieces = {
+        "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+        "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+    }
+
     function Skin.ChatBubbleTemplate(Frame)
-        if not Frame._auroraBG then
-            local bg = Frame:CreateTexture(nil, "BACKGROUND", nil, -1)
-            bg:SetColorTexture(Color.black.r, Color.black.g, Color.black.b, 0.85)
-            bg:SetPoint("TOPLEFT", 1, -1)
-            bg:SetPoint("BOTTOMRIGHT", -1, 1)
-            Frame._auroraBG = bg
+        if bubbleNames[Frame] then return end
+
+        for _, pieceName in ipairs(nineSlicePieces) do
+            local piece = Frame[pieceName]
+            if piece then
+                piece:SetTexture("")
+            end
         end
+
+        local bg = Frame:CreateTexture(nil, "BACKGROUND", nil, -1)
+        bg:SetColorTexture(Color.black.r, Color.black.g, Color.black.b, 0.85)
+        bg:SetAllPoints()
 
         Frame:SetScale(_G.UIParent:GetScale())
 
@@ -123,7 +146,7 @@ do --[[ FrameXML\ChatBubbleTemplates.xml ]]
         name:SetPoint("BOTTOMRIGHT", Frame, "TOPRIGHT", -5, -5)
         name:SetJustifyH("LEFT")
         name:SetFontObject(_G.Game12Font_o1)
-        Frame._auroraName = name
+        bubbleNames[Frame] = name
     end
 end
 
