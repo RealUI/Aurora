@@ -112,7 +112,16 @@ do --[[ FrameXML\PaperDollFrame.xml ]]
             end
 
             if ItemButton.popoutButton then
-                if ItemButton.verticalFlyout then
+                if private.isForever then
+                    -- Camelot anchors each popout by its flyoutDirection in
+                    -- PaperDollItemSlotButton_OnLoad (5 px out, to the left
+                    -- for the right column, above the bottom row) and resizes
+                    -- it on every state change, so it is left where Blizzard
+                    -- puts it. A second anchor here pulled the right-column
+                    -- and bottom-row buttons into a collapsed shape (B347).
+                    -- The arrow is drawn in Camelot\EquipmentFlyout.lua.
+                    Skin.EquipmentFlyoutPopoutButtonTemplate(ItemButton.popoutButton)
+                elseif ItemButton.verticalFlyout then
                     ItemButton.popoutButton:SetPoint("TOP", ItemButton, "BOTTOM")
                     ItemButton.popoutButton:SetSize(38, 8)
                     Skin.EquipmentFlyoutPopoutButtonTemplate(ItemButton.popoutButton)
@@ -241,8 +250,15 @@ function private.SharedSkins.PaperDollPanes()
         Skin.WowScrollBoxList(EquipmentManagerPane.ScrollBox)
         Skin.MinimalScrollBar(EquipmentManagerPane.ScrollBar)
 
-        Skin.UIPanelButtonTemplate(EquipmentManagerPane.EquipSet)
-        Skin.UIPanelButtonTemplate(EquipmentManagerPane.SaveSet)
+        if private.isForever then
+            -- Camelot's Equip and Save inherit SharedButtonSmallTemplate (a
+            -- three-slice button), not UIPanelButtonTemplate (B346).
+            Skin.SharedButtonSmallTemplate(EquipmentManagerPane.EquipSet)
+            Skin.SharedButtonSmallTemplate(EquipmentManagerPane.SaveSet)
+        else
+            Skin.UIPanelButtonTemplate(EquipmentManagerPane.EquipSet)
+            Skin.UIPanelButtonTemplate(EquipmentManagerPane.SaveSet)
+        end
     end
 
     for i = 1, #_G.PAPERDOLL_SIDEBARS do
