@@ -83,7 +83,12 @@ do -- BlizzWTF: These are not templates, but they should be
                 end
             end
 
-            if texture and texture ~= "" then
+            if type(texture) == "number" then
+                -- B331: a file ID other than the two above. A texture is
+                -- set, so the box stays; there is no name to read the state
+                -- from, so the glyph keeps the state it has.
+                self:SetBackdrop(true)
+            elseif texture and texture ~= "" then
                 if texture:find("plus") or texture:find("closed") then
                     plusGlyphs[self]:Show()
                 elseif texture:find("minus") or texture:find("open") then
