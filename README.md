@@ -91,6 +91,19 @@ Layout
 Every skin runs inside `pcall`. A skin written for frames that a client lacks therefore fails without an error message. After logging in on a new or updated client, run `/aurora skinaudit` to get the list of skins to fix.
 
 
+Buttons and Taint
+-----------------
+
+Since 12.1.7.1 Aurora writes no fields, methods or marks of its own onto Blizzard's buttons. When Blizzard's secure code reads a field an addon wrote on a frame, that code path is tainted, and a protected update on the button can then be blocked. Skins come in two layers:
+
+  * **Every button, all five clients:** Aurora keeps a button's skin state in its own weak-keyed table. `Skin.FrameTypeButton` still post-hooks `Enable`, `Disable` and `SetEnabled`, and those hooks only recolour what Aurora made. Use `Skin.SetButtonColor`, `Skin.GetButtonColor`, `Skin.SetButtonTextures` and `Skin.GetButtonTextures` instead of the old `SetButtonColor`/`GetButtonColor` methods and `_aurora*` fields on the button. `Skin.GetItemButtonBorder` returns an item button's icon border frame. The legacy `Reskin` still forwards the two old methods.
+  * **Buttons a protected update enables or disables:** `Skin.TaintSafeFrameTypeButton(Button, shape, sublevel)` draws the button and its states on a frame of Aurora's own (`"panel"`) or with widget calls only (`"flat"`), and writes nothing onto the button. `Skin.FrameTypeButton` leaves such a button alone. Among others, the quest frame, loot window, group and dungeon finder, game menu, raid window, ready check, friends, guild, spell book and talents buttons use it.
+
+Some frames keep Blizzard's art on purpose, because the game redraws them on every update and any skin there would taint it: the chat windows' scroll bar and jump-to-bottom button, the loot window's and the Recruit-a-Friend list's scroll bars, the talents and spell book tab strips, the group finder's search results scroll bar, and the classic spell book's bottom tabs.
+
+A git checkout loads `dev/buttonscan.lua`, which the packager leaves out. `/aurora buttonscan` counts addon-owned keys on Blizzard's buttons; run it to check that a build leaves them clean.
+
+
 Developer Notes
 ---------------
 
