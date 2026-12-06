@@ -1207,7 +1207,8 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 
 ## Detailed Changes ##
-[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.0...develop
+[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.1...develop
+[12.1.7.1]: https://github.com/RealUI/Aurora/compare/12.1.7.0...12.1.7.1
 [12.1.7.0]: https://github.com/RealUI/Aurora/compare/12.1.5.6...12.1.7.0
 [12.1.5.6]: https://github.com/RealUI/Aurora/compare/12.1.5.5...12.1.5.6
 [12.1.5.5]: https://github.com/RealUI/Aurora/compare/12.1.5.4...12.1.5.5
