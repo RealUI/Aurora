@@ -22,7 +22,20 @@ do --[[ SharedXML\ChatFrame.lua ]]
             return
         end
 
-        local info = _G.ChatTypeInfo[chatType]
+        -- B330: ChatFrame3 "Voice" defaults to VOICE_TEXT, whose ChatTypeInfo
+        -- entry has no colour (ChatTypeInfoConstants.lua:91), and
+        -- UPDATE_CHAT_WINDOWS -> UpdateDefaultChatTarget runs this on loading
+        -- screens. Resolve it the way Blizzard's UpdateHeader does
+        -- (Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua:640-645, the same
+        -- on Forever): the function lives in Blizzard_ChatFrame and can be
+        -- missing this early, so check it first.
+        local info
+        if chatType == "VOICE_TEXT" and _G.VoiceTranscription_GetChatTypeAndInfo then
+            chatType, info = _G.VoiceTranscription_GetChatTypeAndInfo()
+        else
+            info = _G.ChatTypeInfo[chatType]
+        end
+
         if chatType == "CHANNEL" then
             -- The channel belongs to the edit box being updated, not to whichever
             -- one happens to be focused: ChatFrameUtil.GetActiveWindow() returns
@@ -35,7 +48,11 @@ do --[[ SharedXML\ChatFrame.lua ]]
             end
         end
 
-        editBox:SetBackdropBorderColor(info.r, info.g, info.b)
+        -- No colour yet (VOICE_TEXT before UPDATE_CHAT_COLOR, or an unknown
+        -- type): leave the border as it is.
+        if info and info.r then
+            editBox:SetBackdropBorderColor(info.r, info.g, info.b)
+        end
     end
 end
 

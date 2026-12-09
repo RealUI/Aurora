@@ -33,7 +33,18 @@ do --[[ Classic\ChatFrame.lua ]]
             return
         end
 
-        local info = _G.ChatTypeInfo[chatType]
+        -- B330: VOICE_TEXT has no colour in ChatTypeInfo
+        -- (ChatTypeInfoConstants.lua:90); resolve it the way Blizzard's
+        -- UpdateHeader does (Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua:608-613
+        -- on era, TBC anniversary and Mists classic). The function can be
+        -- missing this early, so check it first.
+        local info
+        if chatType == "VOICE_TEXT" and _G.VoiceTranscription_GetChatTypeAndInfo then
+            chatType, info = _G.VoiceTranscription_GetChatTypeAndInfo()
+        else
+            info = _G.ChatTypeInfo[chatType]
+        end
+
         if chatType == "CHANNEL" then
             local localID, channelName = _G.GetChannelName(_G.ChatEdit_GetChannelTarget(editBox))
             if channelName then
@@ -41,7 +52,7 @@ do --[[ Classic\ChatFrame.lua ]]
             end
         end
 
-        if info then
+        if info and info.r then
             editBox:SetBackdropBorderColor(info.r, info.g, info.b)
         end
     end
