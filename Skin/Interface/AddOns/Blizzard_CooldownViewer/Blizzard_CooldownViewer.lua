@@ -7,7 +7,7 @@ if private.shouldSkip() then return end
 --[[ Core ]]
 local Aurora = private.Aurora
 local Base, Skin = Aurora.Base, Aurora.Skin
-local Color = Aurora.Color
+local Color, Util = Aurora.Color, Aurora.Util
 
 -- Track skinned state in a weak table instead of writing _auroraSkinned
 -- directly onto item frames. CooldownViewer items participate in secure
@@ -274,17 +274,81 @@ function private.AddOns.Blizzard_CooldownViewer()
     -- 12.1: settings side tabs, group-buff filter tab, edit-alert dialogs
     ------------------------------------------------
     if settings and settings.TabButtons then
-        -- B286: CooldownViewerSettingsTabTemplate inherits
-        -- LargeSideTabButtonTemplate (CooldownViewerSettings.xml:139, both
-        -- trees), so Aurora's own skin for it, in place of the inline half
-        -- skin that left the selected tab's silhouette and, on Forever's wider
-        -- tab, an icon that was not refitted. The tabs are plain frames; their
-        -- state is SetChecked from SetDisplayMode (CooldownViewerSettings.lua
-        -- :1579-1580; Forever :1559-1560) and the group-buffs tab's
-        -- SetMouseClickEnabled (:950, :957; Forever :930, :937), never a
-        -- protected call.
+        --[[ B286: CooldownViewerSettingsTabTemplate inherits
+            LargeSideTabButtonTemplate (CooldownViewerSettings.xml:139, both
+            trees), but not Skin.LargeSideTabButtonTemplate: that skin is for
+            tabs carrying a square spell icon, which it stretches over the tab
+            and crops. These tabs carry yellow line-art atlases that SetChecked
+            re-sets at atlas size on every call (activeAtlas/inactiveAtlas,
+            xml:169-202; SidePanelTabButtonMixin:SetChecked), and a crop on an
+            atlas reads the whole sheet; the selected tab's highlight fill
+            showed through their transparent glyphs as a solid block.
+            So the Icon is left to Blizzard (size, anchor, mask), with no hook.
+            The tab is a plain frame (the state comes from SetChecked in
+            SetDisplayMode, CooldownViewerSettings.lua:1579-1580, Forever
+            :1559-1560, and the group-buffs tab's SetMouseClickEnabled, :950,
+            :957, Forever :930, :937; never a protected call) and takes an
+            Aurora-style box cut to the visible tab: Blizzard centres the icon
+            GetFinalIconAnchorOffsets() left of the frame's centre (-3 on
+            retail; Forever's Camelot art differs) because the art has
+            transparent padding on the right, so the box drops twice that on
+            the right and the icon sits centred in it, with the glyph's own
+            margin. Selected: SelectedTexture, which SetChecked only shows and
+            hides, becomes a 1px highlight ring just outside the box, under
+            its fill, so it reads as a highlighted border. Hover: a light
+            highlight tint over the box. ]]
+        local tabParts = _G.setmetatable({}, { __mode = "k" })
+        local function SkinSettingsTab(tab)
+            if tab.Background then tab.Background:SetAlpha(0) end
+            if tab.TabGlowAnimation then tab.TabGlowAnimation:Stop() end
+            if tab.TabGlow then tab.TabGlow:SetTexture("") end
+
+            local right = 0
+            if tab.GetFinalIconAnchorOffsets then
+                local x = tab:GetFinalIconAnchorOffsets()
+                if type(x) == "number" and x < 0 then
+                    right = -2 * x
+                end
+            end
+
+            -- The box: two textures of Aurora's own, no Aurora backdrop. A
+            -- backdrop plants its methods and fields on the tab, and
+            -- SetDisplayMode walks these tabs on every tab click. The colours
+            -- are Base.SetBackdropColor's for Color.button: the edge in the
+            -- colour, the fill 0.3 darker. Edge at -7, fill at -6, the ring
+            -- at -8 under both. Kept in tabParts, nothing on the tab.
+            local edge = tab:CreateTexture(nil, "BACKGROUND", nil, -7)
+            edge:SetPoint("TOPLEFT")
+            edge:SetPoint("BOTTOMRIGHT", -right, 0)
+            edge:SetColorTexture(Color.button.r, Color.button.g, Color.button.b, 1)
+
+            local fillColor = Color.Lightness(Color.button, -0.3)
+            local fill = tab:CreateTexture(nil, "BACKGROUND", nil, -6)
+            fill:SetPoint("TOPLEFT", 1, -1)
+            fill:SetPoint("BOTTOMRIGHT", -1 - right, 1)
+            fill:SetColorTexture(fillColor.r, fillColor.g, fillColor.b, 1)
+
+            tabParts[tab] = { edge = edge, fill = fill }
+
+            local selected = tab.SelectedTexture
+            if selected then
+                selected:ClearAllPoints()
+                selected:SetPoint("TOPLEFT", -1, 1)
+                selected:SetPoint("BOTTOMRIGHT", 1 - right, -1)
+                selected:SetDrawLayer("BACKGROUND", -8)
+                Util.SetHighlightColor(selected, 1)
+            end
+
+            local highlight = tab.HighlightTexture
+            if highlight then
+                highlight:ClearAllPoints()
+                highlight:SetPoint("TOPLEFT", 1, -1)
+                highlight:SetPoint("BOTTOMRIGHT", -1 - right, 1)
+                Util.SetHighlightColor(highlight, 0.2)
+            end
+        end
         for _, tabButton in ipairs(settings.TabButtons) do
-            Skin.LargeSideTabButtonTemplate(tabButton)
+            SkinSettingsTab(tabButton)
         end
     end
 
@@ -333,33 +397,156 @@ function private.AddOns.Blizzard_CooldownViewer()
             arrow:SetPoint("RIGHT", -8, 0)
         end
 
-        --[[ Category headers (ListHeaderThreeSliceTemplate, xml:95), on frames
-            pooled in categoryPool (lua:826-828), acquired in AddCategory
-            (:1610; Forever :1590), which RefreshLayout runs, also right after
-            a reorder has notified the viewers (:1374; Forever :1354). Per
-            acquired frame through Util.WrapPoolAcquire, a post-hook (B167),
-            never a replaced Acquire. Rule 9: the body only sets alpha on the
-            header's own textures, in place; nothing is written onto the
-            category, its header or its GridLayoutFrame Container.
-            Not Skin.ListHeaderThreeSliceTemplate, which fades Right too:
-            Right is the expand/collapse indicator, one atlas with the bar's
-            right cap baked in, swapped between Options_ListExpand_Right and
-            _Right_Expanded by UpdateCollapsedState
-            (Blizzard_SharedXML/ListTemplates.lua:171-174, ListTemplates.xml
-            :65-69; no separate indicator region), so it stays, and its hover
-            copy HighlightRight with it. Left and Middle, the bar itself, and
-            their hover copies are faded. ]]
-        local function SkinCategory(category)
-            local header = category.Header
-            if not header then return end
-            if header.Left then header.Left:SetAlpha(0) end
-            if header.Middle then header.Middle:SetAlpha(0) end
-            if header.HighlightLeft then header.HighlightLeft:SetAlpha(0) end
-            if header.HighlightMiddle then header.HighlightMiddle:SetAlpha(0) end
+        --[[ Category headers and the cooldown items in them, both pooled:
+            categories in categoryPool (lua:826-828), acquired in AddCategory
+            (:1609-1623; Forever :1589-1603), and each category's items in its
+            own itemPool (:644), acquired in the category's RefreshLayout
+            (:722-747), which ends in Container:Layout() on a GridLayoutFrame.
+            Both run in every RefreshLayout: from OnShow before
+            CreateRestorePoint, and right after a reorder has notified the
+            viewers (:1374; Forever :1354).
+
+            So no pool hook and no hook on a header: everything here runs from
+            the OnUpdate of a frame of Aurora's own, a child of the settings
+            window, so it runs only while the window is shown and always in
+            Aurora's own execution, never inside Blizzard's. It reads the
+            pools (EnumerateActive) and the Right atlas, and writes only
+            texture, alpha and texcoords on Blizzard's textures and textures
+            of Aurora's own; what it keeps is in weak tables here, nothing on
+            Blizzard's frames. A category or item new to the pool shows
+            Blizzard's look for at most the one frame before the next
+            OnUpdate.
+            The regions of Aurora's own are created only from that OnUpdate,
+            with no parentKey, on the header or the item, never on the
+            category or its Container: the category is a ResizeLayoutFrame,
+            and a shown region of its own would be measured as a layout child
+            (Blizzard_SharedXML/LayoutFrame.lua:36-39, :61).
+
+            Headers (ListHeaderThreeSliceTemplate, xml:95): Left, Middle and
+            their hover copies are emptied once (SetTexture(""); Blizzard
+            never re-sets them). Right and HighlightRight are faded by alpha,
+            since UpdateCollapsedState re-atlases them
+            (Blizzard_SharedXML/ListTemplates.lua:171-174); Right cannot be
+            kept alone, being the bar's right cap with the +/- baked in. In
+            their place a flat Aurora bar, a light hover tint and Aurora's own
+            +/- (the TokenUI header's lines), the + shown while Right reads
+            the collapsed atlas. The header keeps its anchored size.
+
+            Items (CooldownViewerSettingsItemTemplate and
+            CooldownViewerSettingsBarItemTemplate, xml:5-87): Icon and a
+            HIGHLIGHT region only; no border region in either template or in
+            the item mixins, so the heavy edge is the one baked into the spell
+            icon file, which the usual crop removes. RefreshSpellTexture
+            re-sets the texture (lua:167-169), and the viewer items above were
+            seen in game to lose their crop when CDM re-set their texture
+            (ReapplyIconCrops), so the crop is re-applied on every OnUpdate. SetDesaturated
+            (RefreshIconState, :171-177) and the black FilterOverlay (:410-430)
+            are left alone, so "not displayed" and search filtering still show.
+            The empty-category item is the cdm-empty atlas (:161), never
+            cropped and given no border. The 1px black border is a texture of
+            Aurora's own under the Icon, anchored to the item, not to the
+            Icon, whose texture can be a secret value: the Icon is 38x38 at
+            the item's TOPLEFT in both templates (xml:9 setAllPoints on a
+            38x38 item, :26-31), so the border is 40x40 one pixel up and left.
+            The items ignore children for bounds (xml:5, :23). ]]
+        local headerParts = _G.setmetatable({}, { __mode = "k" })
+        local itemBorders = _G.setmetatable({}, { __mode = "k" })
+        local headerEmpty = { "Left", "Middle", "HighlightLeft", "HighlightMiddle" }
+        local headerFades = { "Right", "HighlightRight" }
+
+        local function UpdateHeader(header)
+            local parts = headerParts[header]
+            if not parts then
+                for _, key in next, headerEmpty do
+                    if header[key] then header[key]:SetTexture("") end
+                end
+                for _, key in next, headerFades do
+                    if header[key] then header[key]:SetAlpha(0) end
+                end
+
+                local bg = header:CreateTexture(nil, "BACKGROUND")
+                bg:SetAllPoints(header)
+                bg:SetColorTexture(Color.button.r, Color.button.g, Color.button.b, 0.6)
+
+                local hover = header:CreateTexture(nil, "HIGHLIGHT")
+                hover:SetAllPoints(header)
+                Util.SetHighlightColor(hover, 0.15)
+
+                local minus = header:CreateTexture(nil, "ARTWORK")
+                minus:SetSize(7, 1)
+                minus:SetPoint("RIGHT", -10, 0)
+                minus:SetColorTexture(1, 1, 1) -- static: not a theme color
+
+                local plus = header:CreateTexture(nil, "ARTWORK")
+                plus:SetSize(1, 7)
+                plus:SetPoint("CENTER", minus)
+                plus:SetColorTexture(1, 1, 1) -- static: not a theme color
+
+                parts = { plus = plus }
+                headerParts[header] = parts
+            end
+
+            local right = header.Right
+            local atlas = right and right:GetAtlas()
+            parts.plus:SetShown(atlas == "Options_ListExpand_Right")
         end
-        if settings.categoryPool then
-            Aurora.Util.WrapPoolAcquire(settings.categoryPool, SkinCategory)
+
+        local function UpdateItem(item)
+            local icon = item.Icon
+            if not icon then return end
+
+            local border = itemBorders[item]
+            if not border then
+                border = item:CreateTexture(nil, "BACKGROUND")
+                border:SetPoint("TOPLEFT", item, -1, 1)
+                border:SetSize(40, 40)
+                border:SetColorTexture(0, 0, 0)
+                itemBorders[item] = border
+            end
+
+            local ok, atlas = pcall(icon.GetAtlas, icon)
+            if not ok or _G.issecretvalue(atlas) then return end
+            border:SetShown(not atlas)
+            if not atlas then
+                pcall(icon.SetTexCoord, icon, .08, .92, .08, .92)
+            end
         end
+
+        local watcher = _G.CreateFrame("Frame", nil, settings)
+        watcher:SetScript("OnUpdate", function()
+            local categoryPool = settings.categoryPool
+            if not categoryPool then return end
+            for category in categoryPool:EnumerateActive() do
+                if category.Header then
+                    UpdateHeader(category.Header)
+                end
+                local itemPool = category.itemPool
+                if itemPool then
+                    for item in itemPool:EnumerateActive() do
+                        UpdateItem(item)
+                    end
+                end
+            end
+        end)
+
+        --[[ Left as they are (B286 follow-up, read from source):
+            * The layout dropdown's spot is Blizzard's: BOTTOMLEFT 5, 3 in the
+              window (xml:266-274), and the Layer 2 panel covers the button's
+              own rect without moving it. Blizzard's Background art overhung
+              that rect by 7 above and 9 below (Blizzard_Menu/Mainline/
+              MenuTemplates.xml:6-11), so its box looked taller; the panel is
+              the button's true 25px.
+            * Live cooldown icons drawing over the window are Blizzard's own:
+              the viewers are UIParent children with no strata (MEDIUM, like
+              this window, CooldownViewer.xml:291-340) and their items' Icon,
+              Bar and DebuffBorder frames sit at levels 511-520 (:218-254),
+              above any level a toplevel MEDIUM panel reaches.
+            * CooldownScroll's scroll bar (xml:225, ScrollFrameTemplate) stays
+              stock, as the loot window's: its range and steppers update
+              inside RefreshLayout, which runs after a reorder has notified
+              the viewers, and Skin.ScrollFrameTemplate skins its steppers
+              through Skin.FrameTypeButton (Layer 1, Skin.FrameTypeScrollBar),
+              whose state hooks would run Aurora code there. ]]
     end
 
     local groupBuffFilter = settings and settings.GroupBuffFilter
