@@ -101,4 +101,15 @@ function private.FrameXML.PaperDollFrame()
         _G.select(button:GetNumRegions(), button:GetRegions()):Hide()
         Skin.PaperDollItemSlotButtonBottomTemplate(button)
     end
+
+    -- B348: the equipment manager's icon picker, an
+    -- IconSelectorPopupFrameTemplate (PaperDollFrame.xml:1065), had no skin
+    -- call on retail. The same template as the macro and guild bank pickers,
+    -- as Forever's B346 does (Camelot/PaperDollFrame.lua). Its Okay button is
+    -- toggled only from the name box's OnTextChanged
+    -- (Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.lua:2064-2072).
+    local popup = _G.GearManagerPopupFrame
+    if popup then
+        Skin.IconSelectorPopupFrameTemplate(popup)
+    end
 end
