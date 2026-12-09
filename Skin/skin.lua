@@ -130,8 +130,9 @@ do -- Button
     --[[ Skin.SetButtonColor(_Button, color[, alpha, disabledColor]_)
     Sets the colours a button skinned with `Skin.FrameTypeButton` shows when it
     is enabled and when it is disabled, and paints the enabled colour straight
-    away. A button that is disabled at that moment takes its disabled colour
-    the next time Blizzard enables or disables it.
+    away. Called alone on a button that is disabled at that moment, the button
+    takes its disabled colour the next time Blizzard enables or disables it;
+    `Skin.FrameTypeButton` paints the current state once after it (B289).
 
     For a minimal button (scroll bar steppers) no backdrop is touched: the
     colours are what its glyph textures take.
@@ -316,6 +317,15 @@ do -- Button
             Skin.SetButtonColor(Button, Color.button, nil, Color.buttonDisabled)
             Base.SetHighlight(Button, OnEnter, OnLeave)
         end
+
+        -- B289: SetButtonColor paints the enabled colour, and the hooks above
+        -- repaint only when Blizzard next enables or disables the button, so
+        -- a button already disabled here wore the enabled colour until then
+        -- (the classic quest frame's up arrow, at the top of the text, until
+        -- the first scroll). Paint the state it has now, once. Repaint skips
+        -- a secret IsEnabled and writes nothing onto the button.
+        state.paintedEnabled = nil
+        Repaint(Button)
         return true
     end
 end
