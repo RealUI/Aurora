@@ -256,8 +256,63 @@ local function SkinCamelotBookPage(BookPage)
     end
 end
 
+--[[ B321: the Crafting Results window (ProfessionsCraftingOutputLogTemplate,
+    Blizzard_ProfessionsCraftingOutputLog.xml:133, the same file on retail and
+    Forever), used as CraftingPage.CraftingOutputLog
+    (Blizzard_ProfessionsCrafting.xml:233) and, on retail, as the crafter order
+    view's (Blizzard_ProfessionsCrafterOrderView.xml:547). It is a
+    ScrollingFlatPanelTemplate, the retail loot window's template, and is
+    skinned piece by piece as Mainline/LootFrame.lua does, with the scroll bar
+    left Blizzard's: its steppers and thumb redraw their own atlas on every
+    state change. The window is only shown and filled from
+    TRADE_SKILL_ITEM_CRAFTED_RESULT and its own close button
+    (Blizzard_ProfessionsCraftingOutputLog.lua:338-396); no protected call
+    runs on it. ]]
+local function SkinCraftingOutputLog(Log)
+    if not Log then return end
+
+    Skin.DefaultPanelFlatTemplate(Log)
+    Skin.TaintSafePanelCloseButton(Log.ClosePanelButton)
+    Skin.WowScrollBoxList(Log.ScrollBox)
+    Log.NineSlice:SetBackdropOption("offsets", {
+        left = 2,
+        right = 2,
+        top = 2,
+        bottom = 2,
+    })
+end
+
+--[[ B321: the result rows (ProfessionsCraftingOutputLogElementTemplate, :48),
+    built by the log's ScrollBox. Skinned once per frame from a post-hook on
+    the mixin's OnLoad, as Blizzard_FrameXML/Mainline/LootHistory.lua does
+    for its rows: no Acquire replacement (B167), nothing stored on the row.
+    The loot-style card art (looting_itemcard_bg and
+    looting_itemcard_stroke_normal) is faded by alpha; Init (:29-247) never
+    re-sets it. In its place a card on a child frame of our own, one level
+    under the ItemContainer so the name and item draw over it. CritFrame, the
+    Ingenuity marker Init shows and hides, stays Blizzard's. ]]
+function Skin.ProfessionsCraftingOutputLogElementTemplate(Frame)
+    local ItemContainer = Frame.ItemContainer
+    if not ItemContainer then return end
+
+    if ItemContainer.NameFrame then ItemContainer.NameFrame:SetAlpha(0) end
+    if ItemContainer.BorderFrame then ItemContainer.BorderFrame:SetAlpha(0) end
+
+    local card = CreateFrame("Frame", nil, Frame)
+    card:SetPoint("TOPLEFT", ItemContainer, 2, -2)
+    card:SetPoint("BOTTOMRIGHT", ItemContainer, -2, 2)
+    card:SetFrameLevel(_G.math.max(ItemContainer:GetFrameLevel() - 1, 0))
+    Base.SetBackdrop(card, Color.button, 0.3)
+end
+
 function private.AddOns.Blizzard_Professions()
     local ProfessionsFrame = _G.ProfessionsFrame
+
+    -- B321: rows are built lazily, so the hook is in place before the first.
+    if _G.ProfessionsCraftingOutputLogElementMixin then
+        _G.hooksecurefunc(_G.ProfessionsCraftingOutputLogElementMixin, "OnLoad",
+            Skin.ProfessionsCraftingOutputLogElementTemplate)
+    end
 
     Skin.PortraitFrameTemplateNoCloseButton(ProfessionsFrame)
 
@@ -315,6 +370,8 @@ function private.AddOns.Blizzard_Professions()
     if CraftingPage.TutorialButton then
         CraftingPage.TutorialButton:Hide()
     end
+
+    SkinCraftingOutputLog(CraftingPage.CraftingOutputLog) -- B321
 
     -- Concentration currency display on the rank-bar header row (B08/B40)
     if CraftingPage.ConcentrationDisplay and CraftingPage.ConcentrationDisplay.Icon then
@@ -773,6 +830,7 @@ function private.AddOns.Blizzard_Professions()
 
     local OrderView = OrdersPage.OrderView
     if OrderView then
+        SkinCraftingOutputLog(OrderView.CraftingOutputLog) -- B321, retail only
         if OrderView.ConcentrationDisplay and OrderView.ConcentrationDisplay.Icon then
             Base.CropIcon(OrderView.ConcentrationDisplay.Icon)
         end
