@@ -274,17 +274,91 @@ function private.AddOns.Blizzard_CooldownViewer()
     -- 12.1: settings side tabs, group-buff filter tab, edit-alert dialogs
     ------------------------------------------------
     if settings and settings.TabButtons then
-        -- CooldownViewerSettingsTabTemplate = LargeSideTabButtonTemplate
+        -- B286: CooldownViewerSettingsTabTemplate inherits
+        -- LargeSideTabButtonTemplate (CooldownViewerSettings.xml:139, both
+        -- trees), so Aurora's own skin for it, in place of the inline half
+        -- skin that left the selected tab's silhouette and, on Forever's wider
+        -- tab, an icon that was not refitted. The tabs are plain frames; their
+        -- state is SetChecked from SetDisplayMode (CooldownViewerSettings.lua
+        -- :1579-1580; Forever :1559-1560) and the group-buffs tab's
+        -- SetMouseClickEnabled (:950, :957; Forever :930, :937), never a
+        -- protected call.
         for _, tabButton in ipairs(settings.TabButtons) do
-            if tabButton.Background then tabButton.Background:SetAlpha(0) end
-            if tabButton.SelectedTexture then
-                -- flatten but keep Blizzard's selection show/hide meaningful
-                tabButton.SelectedTexture:SetDesaturated(true)
-                tabButton.SelectedTexture:SetVertexColor(Color.highlight:GetRGB())
-            end
-            if tabButton.Icon then
-                Base.CropIcon(tabButton.Icon, tabButton)
-            end
+            Skin.LargeSideTabButtonTemplate(tabButton)
+        end
+    end
+
+    --[[ B286: the rest of the settings window, never skinned before.
+        Read from wow-ui-source origin/live and origin/forever; the XML is the
+        same in both trees, the Lua differs only by retail's gamepad footer. ]]
+    if settings then
+        -- SearchBoxTemplate (CooldownViewerSettings.xml:204). Its own
+        -- OnTextChanged only filters the list.
+        if settings.SearchBox then
+            Skin.SearchBoxTemplate(settings.SearchBox)
+        end
+
+        -- The gear, a UIPanelIconDropdownButtonTemplate (xml:220), Layer 2
+        -- from the start: shape "panel", nothing planted on the button. The
+        -- gear is the Icon region (ARTWORK) and its hover copy an unnamed
+        -- HIGHLIGHT region (Blizzard_SharedXML/Mainline/
+        -- SharedUIPanelTemplates.xml:2263-2285), not state textures, so both
+        -- stay. Its menu (lua:970-986; Forever :950-966) acts from the menu's
+        -- own click.
+        if settings.SettingsDropdown then
+            Skin.TaintSafeFrameTypeButton(settings.SettingsDropdown, "panel")
+        end
+
+        --[[ The layout dropdown, a WowStyle1DropdownTemplate (xml:266), Layer
+            2 in the form of the talents loadout dropdown
+            (Blizzard_PlayerSpells.lua): Background and Arrow faded by alpha
+            (Blizzard re-atlases Arrow on every state change, and alpha
+            survives that), a panel through Skin.TaintSafeFrameTypeButton and
+            Aurora's arrow drawn on the panel. Nothing is planted on the
+            dropdown. Why Layer 2: SetupLayoutManagerDropdown (lua:1092-1114;
+            Forever :1072-1094) runs on every RefreshLayout (:1556; Forever
+            :1536), and RefreshLayout runs from OnShow (:1496-1510; Forever
+            :1476-1490) just before CreateRestorePoint, and after a reorder
+            has notified the viewers (:1374; Forever :1354); picking a layout runs
+            SetActiveLayoutByID into the same NotifyListeners as the Revert
+            button above. ]]
+        local LayoutDropdown = settings.LayoutDropdown
+        if LayoutDropdown then
+            if LayoutDropdown.Background then LayoutDropdown.Background:SetAlpha(0) end
+            if LayoutDropdown.Arrow then LayoutDropdown.Arrow:SetAlpha(0) end
+            local panel = Skin.TaintSafeFrameTypeButton(LayoutDropdown, "panel")
+            local arrow = panel:CreateTexture(nil, "ARTWORK")
+            arrow:SetTexture([[Interface\AddOns\Aurora\media\arrow-down-active]])
+            arrow:SetSize(8, 8)
+            arrow:SetPoint("RIGHT", -8, 0)
+        end
+
+        --[[ Category headers (ListHeaderThreeSliceTemplate, xml:95), on frames
+            pooled in categoryPool (lua:826-828), acquired in AddCategory
+            (:1610; Forever :1590), which RefreshLayout runs, also right after
+            a reorder has notified the viewers (:1374; Forever :1354). Per
+            acquired frame through Util.WrapPoolAcquire, a post-hook (B167),
+            never a replaced Acquire. Rule 9: the body only sets alpha on the
+            header's own textures, in place; nothing is written onto the
+            category, its header or its GridLayoutFrame Container.
+            Not Skin.ListHeaderThreeSliceTemplate, which fades Right too:
+            Right is the expand/collapse indicator, one atlas with the bar's
+            right cap baked in, swapped between Options_ListExpand_Right and
+            _Right_Expanded by UpdateCollapsedState
+            (Blizzard_SharedXML/ListTemplates.lua:171-174, ListTemplates.xml
+            :65-69; no separate indicator region), so it stays, and its hover
+            copy HighlightRight with it. Left and Middle, the bar itself, and
+            their hover copies are faded. ]]
+        local function SkinCategory(category)
+            local header = category.Header
+            if not header then return end
+            if header.Left then header.Left:SetAlpha(0) end
+            if header.Middle then header.Middle:SetAlpha(0) end
+            if header.HighlightLeft then header.HighlightLeft:SetAlpha(0) end
+            if header.HighlightMiddle then header.HighlightMiddle:SetAlpha(0) end
+        end
+        if settings.categoryPool then
+            Aurora.Util.WrapPoolAcquire(settings.categoryPool, SkinCategory)
         end
     end
 
