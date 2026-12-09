@@ -64,5 +64,16 @@ function private.FrameXML.LootHistory()
             end
             Skin.FrameTypeButton(ResizeButton)
         end
+
+        -- B291: the encounter dropdown at the top, a WowStyle1DropdownTemplate
+        -- (LootHistory.xml:234, retail and Forever) that was never named here.
+        -- Blizzard only sets its width, menu and shown state (LootHistory.lua
+        -- :316, :443-457, :464, :490, both trees) and never enables or
+        -- disables it, so the ordinary dropdown skin. It writes to the
+        -- dropdown alone, a child of the window: the rows and the roll tooltip
+        -- path stay as B53 left them. The scroll bar stays stock.
+        if LootHistoryFrame.EncounterDropdown then
+            Skin.DropdownButton(LootHistoryFrame.EncounterDropdown)
+        end
     end
 end
