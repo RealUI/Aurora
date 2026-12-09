@@ -231,16 +231,46 @@ local function SkinProfessionCard(Frame)
         Skin.ProfessionsRankBarTemplate(Frame.StatusBar)
     end
 
-    -- The unlearn button sits bare next to the rank bar: a 20x20 Button whose
-    -- only art is the Profession-button-red-crossmark atlas. The crossmark is
-    -- the affordance and is kept; it just needs a frame under it.
-    if Frame.UnlearnButton then
-        Skin.FrameTypeButton(Frame.UnlearnButton)
+    --[[ The unlearn button sits bare next to the rank bar: a plain 20x20
+        Button with no state textures (Camelot/Blizzard_ProfessionsBook
+        Templates.xml:80-110 on origin/forever). Its art is Icon, the
+        Profession-button-red-crossmark atlas, and Overlay, the pressed atlas
+        that OnButtonStateChanged shows while the button is down
+        (Camelot/Blizzard_ProfessionsBook.lua:17-19). B277 (owner's choice):
+        both are faded by alpha, which their SetShown does not undo, and the
+        button gets Aurora's own cross, two lines drawn like the close
+        button's, handed to Skin.SetButtonTextures so hover and press colour
+        them as they do the close box's. Blizzard only shows and hides the
+        button and sets its OnClick to a StaticPopup
+        (Blizzard_ProfessionsBook.lua:133-138, :209-210); nothing enables,
+        disables or protects it, so Layer 1 stays. ]]
+    local UnlearnButton = Frame.UnlearnButton
+    if UnlearnButton then
+        if UnlearnButton.Icon then UnlearnButton.Icon:SetAlpha(0) end
+        if UnlearnButton.Overlay then UnlearnButton.Overlay:SetAlpha(0) end
+        Skin.FrameTypeButton(UnlearnButton)
+
+        local bg = UnlearnButton:GetBackdropTexture("bg")
+        local cross = {}
+        for i = 1, 2 do
+            local line = UnlearnButton:CreateLine(nil, "ARTWORK")
+            line:SetColorTexture(1, 1, 1) -- static: not a theme color
+            line:SetThickness(1.2)
+            if i == 1 then
+                line:SetStartPoint("TOPLEFT", bg, 5, -5)
+                line:SetEndPoint("BOTTOMRIGHT", bg, -5, 5)
+            else
+                line:SetStartPoint("TOPRIGHT", bg, -5, -5)
+                line:SetEndPoint("BOTTOMLEFT", bg, 5, 5)
+            end
+            cross[i] = line
+        end
+        Skin.SetButtonTextures(UnlearnButton, cross)
         -- B220: Blizzard's y=-4 lines the button up with the stock bar art;
         -- -3 centres it on the skinned bar box (both 20 tall).
         if Frame.StatusBar then
-            Frame.UnlearnButton:ClearAllPoints()
-            Frame.UnlearnButton:SetPoint("LEFT", Frame.StatusBar, "RIGHT", 4, -3)
+            UnlearnButton:ClearAllPoints()
+            UnlearnButton:SetPoint("LEFT", Frame.StatusBar, "RIGHT", 4, -3)
         end
     end
 end
