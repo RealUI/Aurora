@@ -93,6 +93,17 @@ function private.AddOns.Blizzard_ReportFrame()
         panel:SetBackdropLayer("BACKGROUND", 3)
     end
 
+    -- Reason dropdown (B290). A WowStyle1DropdownTemplate in XML
+    -- (Blizzard_ReportFrameShared/ReportFrameShared.xml:100, both trees),
+    -- never skinned, so it kept Blizzard's art and gold arrow. Blizzard only
+    -- re-sets its menu, text and shown state (ReportFrameShared.lua:14-15,
+    -- :74, :108-118; Forever :14-15, :73, :88-98); nothing toggles it from
+    -- a protected path, so it takes the ordinary dropdown skin, as
+    -- ReputationFrame's filter dropdown does.
+    if frame.ReportingMajorCategoryDropdown then
+        Skin.DropdownButton(frame.ReportingMajorCategoryDropdown)
+    end
+
     -- Close button
     if frame.CloseButton then
         Skin.UIPanelCloseButton(frame.CloseButton)
