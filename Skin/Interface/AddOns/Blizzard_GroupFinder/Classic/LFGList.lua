@@ -234,6 +234,13 @@ function private.FrameXML.LFGList()
             if SearchPanel.BackButton then
                 Skin.LFGListButtonTemplate(SearchPanel.BackButton)
             end
+            -- B332: BackToGroupButton (Classic/LFGList.xml:1299) takes
+            -- BackButton's place while the player's own group is listed; the
+            -- same path only shows or hides it (:2289-2290), so it takes the
+            -- same Layer 1 skin.
+            if SearchPanel.BackToGroupButton then
+                Skin.LFGListButtonTemplate(SearchPanel.BackToGroupButton)
+            end
             if SearchPanel.SignUpButton then
                 Skin.TaintSafeUIPanelButtonTemplate(SearchPanel.SignUpButton, "panel")
             end
