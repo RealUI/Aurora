@@ -100,6 +100,20 @@ do -- Button
     -- `backdropBorderColor` inside the button's `backdropInfo` table. That
     -- table is Aurora's (made at skin time) and no Blizzard code reads those
     -- two keys; it leaves the button with the backdrop, in Layer 2.
+
+    -- The glyph half of Repaint: colours the registered textures for a state,
+    -- nothing else. Skin.SetButtonTextures calls it alone, so glyphs
+    -- registered after the state was painted take that state (B289).
+    local function PaintTextures(state, enabled)
+        if state.minimal then
+            SetTexturesToColor(state.textures, enabled and state.enabledColor or state.disabledColor)
+        elseif enabled then
+            SetTexturesToColor(state.textures, Color.white)
+        else
+            SetTexturesToColor(state.textures, Color.gray)
+        end
+    end
+
     local function Repaint(Button)
         local state = buttonState[Button]
         if not state or not state.enabledColor then
@@ -116,23 +130,21 @@ do -- Button
         end
         state.paintedEnabled = enabled
 
-        if state.minimal then
-            SetTexturesToColor(state.textures, enabled and state.enabledColor or state.disabledColor)
-        elseif enabled then
-            Base.SetBackdropColor(Button, state.enabledColor)
-            SetTexturesToColor(state.textures, Color.white)
-        else
-            Base.SetBackdropColor(Button, state.disabledColor)
-            SetTexturesToColor(state.textures, Color.gray)
+        if not state.minimal then
+            Base.SetBackdropColor(Button, enabled and state.enabledColor or state.disabledColor)
         end
+        PaintTextures(state, enabled)
     end
 
     --[[ Skin.SetButtonColor(_Button, color[, alpha, disabledColor]_)
     Sets the colours a button skinned with `Skin.FrameTypeButton` shows when it
     is enabled and when it is disabled, and paints the enabled colour straight
-    away. Called alone on a button that is disabled at that moment, the button
-    takes its disabled colour the next time Blizzard enables or disables it;
-    `Skin.FrameTypeButton` paints the current state once after it (B289).
+    away. It clears the record of the last painted state, so the next enable
+    or disable repaints whatever it is (a colour set after skinning leaves no
+    stale record). `Skin.FrameTypeButton` paints the button's current state
+    once after it; called alone on a button that is disabled at that moment,
+    the button takes its disabled colour the next time Blizzard enables or
+    disables it (B289).
 
     For a minimal button (scroll bar steppers) no backdrop is touched: the
     colours are what its glyph textures take.
@@ -178,6 +190,11 @@ do -- Button
         else
             state.colorToken = nil
         end
+
+        -- B289: the backdrop now shows the enabled colour whatever was
+        -- painted before, so the old record would wrongly dedupe the next
+        -- same-state Enable or Disable.
+        state.paintedEnabled = nil
     end
 
     --[[ Skin.GetButtonColor(_Button_)
@@ -213,7 +230,16 @@ do -- Button
     * `textures` - a list of textures or lines, or nil to clear it _(table|nil)_
     --]]
     function Skin.SetButtonTextures(Button, textures)
-        GetButtonState(Button).textures = textures
+        local state = GetButtonState(Button)
+        state.textures = textures
+        -- B289: FrameTypeButton paints the state at skin time, before most
+        -- callers register their glyphs, and Repaint dedupes on that record;
+        -- so glyphs take the painted state here. Glyphs only: the full
+        -- Repaint would also recolour the backdrop, which some callers keep
+        -- transparent (NavigationBar's MenuArrowButton).
+        if state.enabledColor and state.paintedEnabled ~= nil then
+            PaintTextures(state, state.paintedEnabled)
+        end
     end
 
     --[[ Skin.GetButtonTextures(_Button_)
