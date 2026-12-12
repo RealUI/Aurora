@@ -1,4 +1,17 @@
-﻿## [12.1.7.1] ##
+﻿## [12.1.7.2] ##
+### Fixed ###
+
+  * fix: **the Cooldown Settings window is skinned:** its tabs, side tabs, search box, gear, layout dropdown, category headers and cooldown items. The headers and items are restyled from Aurora's own watcher, never inside Blizzard's layout of the list [mainline/forever]
+  * fix: **the professions Crafting Results window and its result rows are skinned**, and the window keeps Aurora's border on retail, where 12.1.7 crops its bottom corners on every resize [mainline/forever]
+  * fix: the Loot Rolls window's encounter dropdown and the Report window's reason dropdown are skinned [mainline/forever]
+  * fix: the equipment manager's icon picker is skinned on retail [mainline]
+  * fix: the group finder's Back to Group button is skinned [mainline/mists]
+  * fix: the profession unlearn button draws Aurora's own cross on Forever [forever]
+  * fix: a button disabled when it is skinned shows its disabled colour at once, and arrows drawn on a button after it is skinned take its enabled or disabled colour [all]
+  * fix: the chat edit box header no longer errors on a loading screen for the Voice chat window, whose chat type has no colour; it is resolved as Blizzard does [all]
+
+
+## [12.1.7.1] ##
 ### Added ###
 
   * add: **a button API for skins and addons built on Aurora.** `Skin.SetButtonColor`, `Skin.GetButtonColor`, `Skin.SetButtonTextures` and `Skin.GetButtonTextures` keep a button's skin state in Aurora's own weak-keyed table, and `Skin.GetItemButtonBorder` returns an item button's icon border. Use them instead of the `SetButtonColor`/`GetButtonColor` methods and the `_aurora*` fields that used to sit on the button; the legacy `Reskin` still forwards the two methods for old skins [all]
@@ -1207,7 +1220,8 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 
 ## Detailed Changes ##
-[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.1...develop
+[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.2...develop
+[12.1.7.2]: https://github.com/RealUI/Aurora/compare/12.1.7.1...12.1.7.2
 [12.1.7.1]: https://github.com/RealUI/Aurora/compare/12.1.7.0...12.1.7.1
 [12.1.7.0]: https://github.com/RealUI/Aurora/compare/12.1.5.6...12.1.7.0
 [12.1.5.6]: https://github.com/RealUI/Aurora/compare/12.1.5.5...12.1.5.6
