@@ -310,6 +310,17 @@ local function SkinCraftingOutputLog(Log)
         top = 2,
         bottom = 2,
     })
+    -- B321: since 12.1.7 ScrollingFlatPanelMixin:Resize calls
+    -- NineSliceUtil.UpdateCornerCropping, which re-sets the texture, texcoords
+    -- and size of NineSlice.BottomLeftCorner and BottomRightCorner from
+    -- Blizzard's atlas; Aurora's backdrop uses those as its 1px corners, so
+    -- the stock corner art came back and the edges followed it. Lay our
+    -- backdrop out again after Blizzard's crop.
+    if Log.Resize then
+        _G.hooksecurefunc(Log, "Resize", function(self)
+            self.NineSlice:ApplyBackdrop()
+        end)
+    end
 end
 
 --[[ B321: the result rows (ProfessionsCraftingOutputLogElementTemplate, :48),
@@ -317,7 +328,7 @@ end
     the mixin's OnLoad, as Blizzard_FrameXML/Mainline/LootHistory.lua does
     for its rows: no Acquire replacement (B167), nothing stored on the row.
     The loot-style card art (looting_itemcard_bg and
-    looting_itemcard_stroke_normal) is faded by alpha; Init (:29-247) never
+    looting_itemcard_stroke_normal) is cleared with SetTexture(""); Init (:29-247) never
     re-sets it. In its place a card on a child frame of our own, one level
     under the ItemContainer so the name and item draw over it. CritFrame, the
     Ingenuity marker Init shows and hides, stays Blizzard's. ]]
@@ -325,8 +336,9 @@ function Skin.ProfessionsCraftingOutputLogElementTemplate(Frame)
     local ItemContainer = Frame.ItemContainer
     if not ItemContainer then return end
 
-    if ItemContainer.NameFrame then ItemContainer.NameFrame:SetAlpha(0) end
-    if ItemContainer.BorderFrame then ItemContainer.BorderFrame:SetAlpha(0) end
+    -- Cleared, not faded (rule 2): Init never re-sets these two atlases.
+    if ItemContainer.NameFrame then ItemContainer.NameFrame:SetTexture("") end
+    if ItemContainer.BorderFrame then ItemContainer.BorderFrame:SetTexture("") end
 
     local card = CreateFrame("Frame", nil, Frame)
     card:SetPoint("TOPLEFT", ItemContainer, 2, -2)
