@@ -536,13 +536,31 @@ function private.AddOns.Blizzard_Collections()
     -- Skin.CollectionsJournalTab(_G.CollectionsJournalTab1) therefore ran with
     -- nil and threw, which killed the entire Collections skin -- the whole
     -- journal, Appearances included, came up as raw parchment.
+    --
+    -- B397: retail 12.1.7 (71138) moved its bottom tabs into a TabContainer
+    -- as well (Shared/Blizzard_CollectionsTabs.xml: six PanelTabButtonTemplate
+    -- tabs, CollectionsJournalTab1..6 by name, in TabContainer.Tabs through
+    -- the template's parentArray). The container alone no longer means side
+    -- tabs, so the branch reads Blizzard's own switch,
+    -- BLIZZARD_COLLECTIONS_TAB_STYLE ("SIDE" only in Camelot's constants).
+    -- Before this, retail's bottom tabs got the side-tab skin and kept
+    -- Blizzard's tab art.
     local TabContainer = CollectionsJournal.TabContainer
-    if TabContainer then
+    local style = _G.BLIZZARD_COLLECTIONS_TAB_STYLE
+    local sideTabs = style ~= nil and style == _G.BLIZZARD_COLLECTIONS_TAB_STYLE_SIDE
+    if TabContainer and sideTabs then
         for _, tab in next, (TabContainer.Tabs or {}) do
             Skin.LargeSideTabButtonTemplate(tab)
         end
         -- Not re-anchored: the container positions itself off the journal's
         -- right edge, the same arrangement as the character panel mode tabs.
+    elseif TabContainer then
+        for _, tab in next, (TabContainer.Tabs or {}) do
+            Skin.CollectionsJournalTab(tab)
+        end
+        -- Not re-anchored: CollectionsJournal_CheckAndDisplayTabs anchors
+        -- every shown tab to the container or the tab before it each time
+        -- the tabs are checked, so an anchor set here would not hold.
     else
         Skin.CollectionsJournalTab(_G.CollectionsJournalTab1)
         Skin.CollectionsJournalTab(_G.CollectionsJournalTab2)
