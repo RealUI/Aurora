@@ -36,15 +36,40 @@ end
 -- Same drawing as the tracker's header arrows: a triangle made from the
 -- button's existing texture with vertex offsets. Vertex order is 1 upper-left,
 -- 2 lower-left, 3 upper-right, 4 lower-right.
+--
+-- B396: in an instance (seen zoning into a raid) GetSize on these textures
+-- and their buttons returns secret numbers, and comparing one inside
+-- Blizzard's OnButtonStateChanged threw "attempt to compare local 'width'
+-- (a secret number value)". A size is only used once it reads as a plain
+-- number; the last plain size of each texture is kept in a weak table and
+-- reused while the live one is secret. With no plain size yet, the
+-- texture keeps Blizzard's atlas for that call.
+local issecretvalue = _G.issecretvalue -- 12.x only
+local lastWidth, lastHeight = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+
+local function PlainSize(region)
+    local width, height = region:GetSize()
+    if issecretvalue and (issecretvalue(width) or issecretvalue(height)) then
+        return nil
+    end
+    if not width or width <= 0 or not height or height <= 0 then
+        return nil
+    end
+    return width, height
+end
+
 local function SetArrow(texture, minimized, color)
     if not texture then return end
 
-    local width, height = texture:GetSize()
-    if not width or width <= 0 or not height or height <= 0 then
-        width, height = texture:GetParent():GetSize()
+    local width, height = PlainSize(texture)
+    if not width then
+        width, height = PlainSize(texture:GetParent())
     end
-    if not width or width <= 0 or not height or height <= 0 then
-        return
+    if width then
+        lastWidth[texture], lastHeight[texture] = width, height
+    else
+        width, height = lastWidth[texture], lastHeight[texture]
+        if not width then return end
     end
 
     texture:SetColorTexture(color:GetRGB())
