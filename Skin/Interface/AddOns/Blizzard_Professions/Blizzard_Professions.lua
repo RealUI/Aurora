@@ -310,6 +310,13 @@ local function SkinCraftingOutputLog(Log)
         top = 2,
         bottom = 2,
     })
+    -- B395: the window opens over the world while crafting, and at the
+    -- shared frame alpha (RealUI's default 0.7) the scenery behind it showed
+    -- through the result names. Its backdrop alone is drawn at least 0.9;
+    -- a higher frame alpha is kept. A colour call on the backdrop the panel
+    -- skin above already made: no new frame, nothing stored on Blizzard's.
+    Base.SetBackdropColor(Log.NineSlice, Util.GetTextureKit().backdrop,
+        _G.math.max(Util.GetFrameAlpha() or 0, 0.9))
     -- B321: since 12.1.7 ScrollingFlatPanelMixin:Resize calls
     -- NineSliceUtil.UpdateCornerCropping, which re-sets the bottom NineSlice
     -- corners Aurora's backdrop uses. B385's shared post-hook on that
