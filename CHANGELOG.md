@@ -1,4 +1,13 @@
-﻿## [12.1.7.2] ##
+﻿## [12.1.7.3] ##
+### Fixed ###
+
+  * fix: **the loot window and the bags keep Aurora's border on retail and Forever**, where `NineSliceUtil.UpdateCornerCropping` puts Blizzard's bottom corner art back on every resize. One shared post-hook on that function restores the two corners of any panel Aurora skinned; the Crafting Results window's own `Resize` hook is gone [mainline/forever]
+  * fix: the Crafting Results window's backdrop is drawn at least 0.9 opaque, so the scenery behind it no longer shows through the result names; a higher window opacity is kept [mainline]
+  * fix: the damage meter's dropdown and minimize arrows no longer error in a raid or dungeon, where their sizes read as secret; the last plain size is reused [mainline]
+  * fix: the Collections journal's bottom tabs are skinned again on retail, where 12.1.7 moved them into a tab container; Forever's side tabs are unchanged [mainline]
+
+
+## [12.1.7.2] ##
 ### Fixed ###
 
   * fix: **the Cooldown Settings window is skinned:** its tabs, side tabs, search box, gear, layout dropdown, category headers and cooldown items. The headers and items are restyled from Aurora's own watcher, never inside Blizzard's layout of the list [mainline/forever]
@@ -1220,7 +1229,8 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 
 ## Detailed Changes ##
-[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.2...develop
+[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.3...develop
+[12.1.7.3]: https://github.com/RealUI/Aurora/compare/12.1.7.2...12.1.7.3
 [12.1.7.2]: https://github.com/RealUI/Aurora/compare/12.1.7.1...12.1.7.2
 [12.1.7.1]: https://github.com/RealUI/Aurora/compare/12.1.7.0...12.1.7.1
 [12.1.7.0]: https://github.com/RealUI/Aurora/compare/12.1.5.6...12.1.7.0
