@@ -184,8 +184,60 @@ do --[[ SharedXML\NineSlice.lua ]]
         end
         applying[container] = nil
     end
+
+    --[[ B385: NineSliceUtil.UpdateCornerCropping (retail 12.1.7 and Forever;
+        the classic clients have no such function) re-sets the texture,
+        texcoords and size of container.NineSlice.BottomLeftCorner and
+        BottomRightCorner from the layout's atlas
+        (Blizzard_SharedXML/NineSlice.lua:238-298), on every call, whatever
+        the frame height. Where Aurora's backdrop owns the NineSlice, those
+        two pieces are its 1px corners, so the stock corner art came back and
+        the edges anchored to them moved. Callers: ScrollingFlatPanelMixin:
+        Resize (the loot window, the Crafting Results windows),
+        ContainerFrameMixin:UpdateFrameSize (the bags) and
+        ReadyCheckListenerFrameMixin:OnLoad (before Aurora's skin runs).
+
+        This post-hook puts back only what the crop changed, with widget
+        calls on those two pieces. It runs inside the loot window's open,
+        combat included, so it writes nothing onto Blizzard's tables, keeps
+        no state, makes no protected call and does not re-run ApplyBackdrop
+        (that recolours the border, whose palette hook writes a field onto
+        the NineSlice, and re-anchors all nine pieces). The checks are reads
+        of what Aurora's skin already put there: the _auroraNineSlice flag
+        from Skin.NineSlicePanelTemplate, and the backdrop from
+        Base.CreateBackdrop (GetBackdropOption is Aurora's method; Blizzard's
+        BackdropTemplateMixin has none). ]]
+    local bottomCorners = {
+        {pieceName = "BottomLeftCorner"},
+        {pieceName = "BottomRightCorner"},
+    }
+
+    function Hook.UpdateCornerCropping(container)
+        local nineSlice = container and container.NineSlice
+        if not nineSlice or not nineSlice._auroraNineSlice then return end
+        if not nineSlice.backdropInfo or not nineSlice.GetBackdropOption then return end
+
+        for i = 1, #bottomCorners do
+            local setupInfo = bottomCorners[i]
+            local piece = Util.GetNineSlicePiece(nineSlice, setupInfo.pieceName)
+            if piece then
+                -- Texture backdropInfo.edgeFile and size GetEdgeSize(), as
+                -- ApplyBackdrop lays it out (Blizzard_SharedXML/Backdrop.lua).
+                _G.BackdropTemplateMixin.SetupPieceVisuals(nineSlice, piece, setupInfo)
+                -- The crop left the atlas's cropped texcoords. Full texcoords
+                -- as constants: no geometry read, so no secret-value guard
+                -- (Aurora's edge file is the plain texture either way).
+                piece:SetTexCoord(0, 1, 0, 1)
+            end
+        end
+    end
 end
 
 function private.SharedXML.NineSlice()
     Util.Mixin(_G.NineSliceUtil, Hook.NineSliceUtil)
+    -- B385: retail and Forever only; not in Hook.NineSliceUtil, whose every
+    -- key Util.Mixin hooks, so the classic clients never look it up.
+    if _G.NineSliceUtil.UpdateCornerCropping then
+        _G.hooksecurefunc(_G.NineSliceUtil, "UpdateCornerCropping", Hook.UpdateCornerCropping)
+    end
 end

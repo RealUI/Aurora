@@ -311,16 +311,10 @@ local function SkinCraftingOutputLog(Log)
         bottom = 2,
     })
     -- B321: since 12.1.7 ScrollingFlatPanelMixin:Resize calls
-    -- NineSliceUtil.UpdateCornerCropping, which re-sets the texture, texcoords
-    -- and size of NineSlice.BottomLeftCorner and BottomRightCorner from
-    -- Blizzard's atlas; Aurora's backdrop uses those as its 1px corners, so
-    -- the stock corner art came back and the edges followed it. Lay our
-    -- backdrop out again after Blizzard's crop.
-    if Log.Resize then
-        _G.hooksecurefunc(Log, "Resize", function(self)
-            self.NineSlice:ApplyBackdrop()
-        end)
-    end
+    -- NineSliceUtil.UpdateCornerCropping, which re-sets the bottom NineSlice
+    -- corners Aurora's backdrop uses. B385's shared post-hook on that
+    -- function puts them back (Blizzard_SharedXML/NineSlice.lua), so this
+    -- window no longer has a Resize hook of its own.
 end
 
 --[[ B321: the result rows (ProfessionsCraftingOutputLogElementTemplate, :48),
