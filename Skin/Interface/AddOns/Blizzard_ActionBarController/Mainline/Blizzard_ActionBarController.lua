@@ -2,7 +2,7 @@ local _, private = ...
 if private.shouldSkip() then return end
 
 --[[ Lua Globals ]]
--- luacheck: globals floor max ipairs tinsert select unpack
+-- luacheck: globals max ipairs unpack
 
 --[[ Core ]]
 local Aurora = private.Aurora
@@ -20,22 +20,6 @@ local function SetTexture(texture, anchor, left, right, top, bottom)
 end
 
 do --[[ FrameXML\ActionBarController.lua ]]
-    do --[[ MainMenuBarMicroButtons.lua ]]
-        local anchors = {
-            MicroButtonAndBagsBar = 11,
-            MainMenuBarArtFrame = 555,
-        }
-        function Hook.MoveMicroButtons(anchor, anchorTo, relAnchor, x, y, isStacked)
-            _G.CharacterMicroButton:ClearAllPoints()
-            _G.CharacterMicroButton:SetPoint(anchor, anchorTo, relAnchor, anchors[anchorTo] or x, y)
-            _G.LFDMicroButton:ClearAllPoints()
-            if isStacked then
-                _G.LFDMicroButton:SetPoint("TOPLEFT", _G.CharacterMicroButton, "BOTTOMLEFT", 0, -1)
-            else
-                _G.LFDMicroButton:SetPoint("BOTTOMLEFT", _G.GuildMicroButton, "BOTTOMRIGHT", 1, 0)
-            end
-        end
-    end
     do --[[ StatusTrackingManager.lua ]]
         Hook.StatusTrackingManagerMixin = {}
         function Hook.StatusTrackingManagerMixin:UpdateBarTicks()
@@ -69,20 +53,6 @@ do --[[ FrameXML\ActionBarController.lua ]]
                         self.Normal:SetPoint("LEFT", parent, "LEFT", exhaustionTickSet, 0)
                     end
                 end
-            end
-        end
-    end
-    do --[[ MainMenuBar.lua ]]
-        function Hook.MainMenuTrackingBar_Configure(frame, isOnTop)
-            if isOnTop then
-                frame.StatusBar:SetHeight(7)
-            else
-                frame.StatusBar:SetHeight(9)
-            end
-        end
-        function Hook.UpdateMicroButtons()
-            if _G.UnitLevel("player") >= _G.SHOW_SPEC_LEVEL then
-                _G.QuestLogMicroButton:SetPoint("BOTTOMLEFT", _G.ProfessionMicroButton, "BOTTOMRIGHT", 2, 0);
             end
         end
     end
@@ -128,23 +98,13 @@ do --[[ FrameXML\ActionBarController.xml ]]
 
         function Skin.MainMenuBarMicroButton(Button, info)
             Skin.FrameTypeButton(Button)
-            if private.isRetail then
-                Button:SetHitRectInsets(2, 2, 1, 1)
-                Button:SetBackdropOption("offsets", {
-                    left = 2,
-                    right = 2,
-                    top = 1,
-                    bottom = 1,
-                })
-            else
-                Button:SetHitRectInsets(0, 5, 24, 0)
-                Button:SetBackdropOption("offsets", {
-                    left = 0,
-                    right = 5,
-                    top = 24,
-                    bottom = 0,
-                })
-            end
+            Button:SetHitRectInsets(2, 2, 1, 1)
+            Button:SetBackdropOption("offsets", {
+                left = 2,
+                right = 2,
+                top = 1,
+                bottom = 1,
+            })
 
             local bg = Button:GetBackdropTexture("bg")
             Button.Flash:SetPoint("TOPLEFT", bg, 1, -1)
@@ -323,11 +283,7 @@ do --[[ FrameXML\ActionBarController.xml ]]
                 end
             end
 
-            if private.isVanilla then
-                CheckButton:SetNormalTexture("")
-            else
-                CheckButton:ClearNormalTexture()
-            end
+            CheckButton:ClearNormalTexture()
             Base.CropIcon(CheckButton:GetPushedTexture())
             Base.CropIcon(CheckButton:GetHighlightTexture())
             Base.CropIcon(CheckButton:GetCheckedTexture())
@@ -402,11 +358,7 @@ do --[[ FrameXML\ActionBarController.xml ]]
         function Skin.HorizontalMultiBar2(Frame)
             local name = Frame:GetName().."Button"
             for i = 1, 6 do
-                if private.isRetail then
-                    Skin.MultiBar2ButtonNoBackgroundTemplate(_G[name..i])
-                else
-                    Skin.MultiBar2ButtonTemplate(_G[name..i])
-                end
+                Skin.MultiBar2ButtonNoBackgroundTemplate(_G[name..i])
             end
             for i = 7, 12 do
                 Skin.MultiBar2ButtonTemplate(_G[name..i])
@@ -470,65 +422,6 @@ function private.FrameXML.Blizzard_ActionBarController()
     ----====#####################====----
     --     MainMenuBarMicroButtons     --
     ----====#####################====----
-    if not private.disabled.mainmenubar and private.isClassic then
-        _G.hooksecurefunc("UpdateMicroButtons", Hook.UpdateMicroButtons)
-        _G.hooksecurefunc("MoveMicroButtons", Hook.MoveMicroButtons)
-
-        local buttons = {}
-        local buttonInfo = {
-            SpellbookMicroButton = {
-                texture = [[Interface\Icons\INV_Misc_Book_09]]
-            },
-            ProfessionMicroButton1 = {
-                texture = [[Interface\Icons\INV_Misc_Wrench_01]]
-            },
-            TalentMicroButton = {
-                texture = [[Interface\Icons\Ability_Marksmanship]]
-            },
-            PlayerSpellsMicroButton = {
-                texture = [[Interface\Icons\Spell_Nature_WispSplode]]
-            },
-            AchievementMicroButton = {
-                icon = "Achievement"
-            },
-            QuestLogMicroButton = {
-                icon = "Quest"
-            },
-            SocialsMicroButton = {
-                icon = "Socials"
-            },
-            PVPMicroButton = {},
-            WorldMapMicroButton = {
-                texture = [[Interface\WorldMap\WorldMap-Icon]],
-                coords = {0.21875, 0.6875, 0.109375, 0.8125}
-            },
-            LFGMicroButton = {
-                icon = "LFG"
-            },
-            MainMenuMicroButton = {
-                icon = "MainMenu"
-            },
-            HelpMicroButton = {
-                texture = [[Interface\Icons\INV_Misc_QuestionMark]]
-            },
-        }
-        for i, name in _G.ipairs(_G.MICRO_BUTTONS) do
-            local button = _G[name]
-            Skin.MainMenuBarMicroButton(button, buttonInfo[name])
-            tinsert(buttons, button)
-        end
-
-        SetTexture(_G.MicroButtonPortrait, _G.CharacterMicroButton:GetBackdropTexture("bg"))
-        if private.isWrath then
-            local kit = Util.GetTextureKit(_G.UnitFactionGroup("player"))
-            _G.PVPMicroButtonTexture:SetAtlas(kit.emblemSmall, true)
-            _G.PVPMicroButtonTexture:SetPoint("TOP", -2, -28)
-        end
-        _G.MainMenuBarPerformanceBar:SetPoint("TOPLEFT", 6, -33)
-        _G.MainMenuBarPerformanceBar:SetSize(18, 9)
-
-        Util.PositionRelative("BOTTOMLEFT", _G.MainMenuBarArtFrame, "BOTTOMLEFT", 555, 5, -2, "Right", buttons)
-    end
 
 
     ----====#####################====----
@@ -570,47 +463,6 @@ function private.FrameXML.Blizzard_ActionBarController()
     ----====####################====----
     --      ActionButtonTemplate      --
     ----====####################====----
-    if not private.disabled.mainmenubar and private.isClassic then
-        for i = 1, 12 do
-            Skin.ActionBarButtonTemplate(_G["ActionButton"..i])
-        end
-
-        do -- ActionBarUpButton
-            local ActionBarUpButton = _G.ActionBarUpButton
-            Skin.FrameTypeButton(ActionBarUpButton)
-            ActionBarUpButton:SetBackdropOption("offsets", {
-                left = 8,
-                right = 8,
-                top = 8,
-                bottom = 8,
-            })
-
-            local bg = ActionBarUpButton:GetBackdropTexture("bg")
-            local arrow = ActionBarUpButton:CreateTexture(nil, "ARTWORK")
-            arrow:SetPoint("TOPLEFT", bg, 3, -5)
-            arrow:SetPoint("BOTTOMRIGHT", bg, -3, 5)
-            Base.SetTexture(arrow, "arrowUp")
-            Skin.SetButtonTextures(ActionBarUpButton, {arrow})
-        end
-
-        do -- ActionBarDownButton
-            local ActionBarDownButton = _G.ActionBarDownButton
-            Skin.FrameTypeButton(ActionBarDownButton)
-            ActionBarDownButton:SetBackdropOption("offsets", {
-                left = 8,
-                right = 8,
-                top = 8,
-                bottom = 8,
-            })
-
-            local bg = ActionBarDownButton:GetBackdropTexture("bg")
-            local arrow = ActionBarDownButton:CreateTexture(nil, "ARTWORK")
-            arrow:SetPoint("TOPLEFT", bg, 3, -5)
-            arrow:SetPoint("BOTTOMRIGHT", bg, -3, 5)
-            Base.SetTexture(arrow, "arrowDown")
-            Skin.SetButtonTextures(ActionBarDownButton, {arrow})
-        end
-    end
 
 
     ----====#####################====----
@@ -620,111 +472,15 @@ function private.FrameXML.Blizzard_ActionBarController()
     ----====#####################====----
     --         MultiActionBars         --
     ----====#####################====----
-    if not private.disabled.mainmenubar and private.isClassic then
-        local function ApplyMultiActionBarSkins()
-            if not _G.MultiBarBottomLeft then
-                return
-            end
-
-            Skin.HorizontalMultiBar1(_G.MultiBarBottomLeft)
-            Skin.HorizontalMultiBar2(_G.MultiBarBottomRight)
-            Skin.VerticalMultiBar3(_G.MultiBarRight)
-            Skin.VerticalMultiBar4(_G.MultiBarLeft)
-        end
-
-        if _G.RealUI and _G.RealUI.TryInCombat then
-            _G.RealUI.TryInCombat(ApplyMultiActionBarSkins, false)
-        elseif _G.InCombatLockdown and _G.InCombatLockdown() then
-            local deferred = _G.CreateFrame("Frame")
-            deferred:RegisterEvent("PLAYER_REGEN_ENABLED")
-            deferred:SetScript("OnEvent", function(self)
-                self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-                self:SetScript("OnEvent", nil)
-                ApplyMultiActionBarSkins()
-            end)
-        else
-            ApplyMultiActionBarSkins()
-        end
-    end
 
 
     ----====#####################====----
     --           MainActionBar           --
     ----====#####################====----
     if not private.disabled.mainmenubar then
-        if private.isRetail then
-            local MainActionBar = _G.MainActionBar
-            MainActionBar.BorderArt:SetAlpha(0)
-            MainActionBar.EndCaps:SetAlpha(0)
-        else
-            _G.hooksecurefunc("MainMenuTrackingBar_Configure", Hook.MainMenuTrackingBar_Configure)
-
-            --------------------
-            -- MainMenuExpBar --
-            --------------------
-            Skin.FrameTypeStatusBar(_G.MainMenuExpBar)
-            Base.SetBackdropColor(_G.MainMenuExpBar, Color.frame)
-            Util.PositionBarTicks(_G.MainMenuExpBar, 20, Color.frame)
-            _G.MainMenuExpBar:SetHeight(9)
-            _G.MainMenuExpBar:SetPoint("TOP", 0.4, 0)
-            _G.ExhaustionLevelFillBar:SetHeight(9)
-
-            _G.MainMenuXPBarTexture0:SetAlpha(0)
-            _G.MainMenuXPBarTexture1:SetAlpha(0)
-            _G.MainMenuXPBarTexture2:SetAlpha(0)
-            _G.MainMenuXPBarTexture3:SetAlpha(0)
-            select(6, _G.MainMenuExpBar:GetRegions()):Hide()
-
-            ----------------------------
-            -- MainMenuBarMaxLevelBar --
-            ----------------------------
-            _G.MainMenuBarMaxLevelBar:SetAlpha(0)
-
-            -------------------------
-            -- MainMenuBarArtFrame --
-            -------------------------
-            _G.MainMenuBarTexture0:SetAlpha(0)
-            _G.MainMenuBarTexture1:SetAlpha(0)
-            _G.MainMenuBarTexture2:SetAlpha(0)
-            _G.MainMenuBarTexture3:SetAlpha(0)
-
-            _G.MainMenuBarLeftEndCap:Hide()
-            _G.MainMenuBarRightEndCap:Hide()
-
-            ------------------------------------
-            -- MainMenuBarPerformanceBarFrame --
-            ------------------------------------
-            if not private.isWrath then
-                local PerformanceBarFrame = _G.MainMenuBarPerformanceBarFrame
-                Base.SetBackdrop(PerformanceBarFrame, Color.button, Color.frame.a)
-                PerformanceBarFrame:SetBackdropOption("offsets", {
-                    left = 1,
-                    right = 6,
-                    top = 13,
-                    bottom = 11,
-                })
-
-                local bg = PerformanceBarFrame:GetBackdropTexture("bg")
-                local PerformanceBar = _G.MainMenuBarPerformanceBar
-                Base.SetTexture(PerformanceBar, "gradientRight")
-                PerformanceBar:ClearAllPoints()
-                PerformanceBar:SetPoint("TOPLEFT", bg, 1, -1)
-                PerformanceBar:SetPoint("BOTTOMRIGHT", bg, -1, 1)
-                do -- Vertical status bar
-                    local divHeight = PerformanceBar:GetHeight() / 3
-                    local ypos = divHeight
-                    for i = 1, 2 do
-                        local texture = PerformanceBarFrame:CreateTexture(nil, "ARTWORK")
-                        texture:SetColorTexture(Color.button:GetRGB())
-                        texture:SetSize(1, 1)
-
-                        texture:SetPoint("BOTTOMLEFT", bg, 0, floor(ypos))
-                        texture:SetPoint("BOTTOMRIGHT", bg, 0, floor(ypos))
-                        ypos = ypos + divHeight
-                    end
-                end
-            end
-        end
+        local MainActionBar = _G.MainActionBar
+        MainActionBar.BorderArt:SetAlpha(0)
+        MainActionBar.EndCaps:SetAlpha(0)
     end
 
     ----====#####################====----
@@ -748,15 +504,6 @@ function private.FrameXML.Blizzard_ActionBarController()
     ----====#####################====----
     --            StanceBar            --
     ----====#####################====----
-    if not private.disabled.mainmenubar and private.isClassic then
-        _G.StanceBarLeft:SetAlpha(0)
-        _G.StanceBarMiddle:SetAlpha(0)
-        _G.StanceBarRight:SetAlpha(0)
-
-        for i = 1, _G.NUM_STANCE_SLOTS do
-            Skin.StanceButtonTemplate(_G["StanceButton"..i])
-        end
-    end
 
     ----====####################====----
     --         ExtraActionBar         --
