@@ -6,7 +6,7 @@ if private.shouldSkip() then return end
 
 --[[ Core ]]
 local Aurora = private.Aurora
-local Base, Hook, Skin = Aurora.Base, Aurora.Hook, Aurora.Skin
+local Hook, Skin = Aurora.Hook, Aurora.Skin
 local Util = Aurora.Util
 
 do --[[ AddOns\Blizzard_MatchmakingQueueDisplay.lua ]]
@@ -32,8 +32,8 @@ do --[[ AddOns\Blizzard_MatchmakingQueueDisplay.lua ]]
 end
 
 --[[ AddOns\Blizzard_MatchmakingQueueDisplay.xml ]]
--- Queue type selection buttons and ready/leave buttons are skinned
--- dynamically via the UpdateButtons hook and the registration function.
+-- Queue type selection buttons and the ready button are skinned
+-- dynamically via the UpdateButtons hook, mixed in below.
 
 function private.AddOns.Blizzard_MatchmakingQueueDisplay()
     ------------------------------------------------
@@ -41,48 +41,8 @@ function private.AddOns.Blizzard_MatchmakingQueueDisplay()
     ------------------------------------------------
     Util.Mixin(_G.QueueTypeSettingsFrameMixin, Hook.QueueTypeSettingsFrameMixin)
 
-    ------------------------------------------------
-    -- Skin the QueueTypeSettingsFrame if it exists
-    ------------------------------------------------
-    local settingsFrame = _G.QueueTypeSettingsFrame
-    if settingsFrame then
-        Skin.FrameTypeFrame(settingsFrame)
-        Base.StripBlizzardTextures(settingsFrame)
-
-        -- Skin the QueueContainer
-        local container = settingsFrame.QueueContainer
-        if container then
-            Base.StripBlizzardTextures(container)
-
-            -- Skin queue type selection buttons
-            local buttons = { container.Training, container.Solo, container.Duo, container.Trio }
-            for _, btn in next, buttons do
-                if btn and not private.IsSkinned(btn) then
-                    Skin.FrameTypeButton(btn)
-                    private.SetSkinned(btn, true)
-                end
-            end
-        end
-
-        -- Skin the GameReadyButton
-        if settingsFrame.GameReadyButton and not private.IsSkinned(settingsFrame.GameReadyButton) then
-            Skin.FrameTypeButton(settingsFrame.GameReadyButton)
-            private.SetSkinned(settingsFrame.GameReadyButton, true)
-        end
-    end
-
-    ------------------------------------------------
-    -- Skin the MatchmakingQueueFrame if it exists
-    ------------------------------------------------
-    local queueFrame = _G.MatchmakingQueueFrame
-    if queueFrame then
-        Skin.FrameTypeFrame(queueFrame)
-        Base.StripBlizzardTextures(queueFrame)
-
-        -- Skin the LeaveQueueButton if present
-        if queueFrame.LeaveQueueButton and not private.IsSkinned(queueFrame.LeaveQueueButton) then
-            Skin.FrameTypeButton(queueFrame.LeaveQueueButton)
-            private.SetSkinned(queueFrame.LeaveQueueButton, true)
-        end
-    end
+    -- No _G.QueueTypeSettingsFrame or _G.MatchmakingQueueFrame: the XML
+    -- defines only virtual templates, used as child frames (PVPUI's
+    -- PlunderstormFrame.QueueSelect, the glue lobby), so the skin of those
+    -- globals never ran and is gone (B329).
 end
