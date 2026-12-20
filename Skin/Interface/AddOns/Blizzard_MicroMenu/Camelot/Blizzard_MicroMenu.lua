@@ -20,8 +20,9 @@ if private.shouldSkip() then return end
 --     with era icons and hooks MoveMicroButtons, which does not exist on
 --     Forever at all (section 6 lists it among the dead hook names), so running
 --     it here would throw before it skinned anything.
---   * Aurora leaves retail's micro buttons stock -- the whole micro button
---     block in Blizzard_ActionBarController is behind `private.isClassic`. Since
+--   * Aurora leaves retail's micro buttons stock -- the Mainline
+--     Blizzard_ActionBarController skin has no micro button block (its
+--     `private.isClassic` one never ran there and was deleted, B329). Since
 --     Camelot's buttons *are* retail's, stock is the consistent answer, and the
 --     only work is the new bar art.
 --
