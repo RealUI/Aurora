@@ -121,7 +121,8 @@ function private.FrameXML.RaidFinder()
         (its Mists region sweep included). The backfill cover's buttons stay
         Blizzard's there, as before: the old call went through
         Skin.LFGBackfillCoverTemplate, which only the Mainline manifest
-        defines, so on Mists nothing of Aurora's was on them. ]]
+        defined (deleted since, B329), so on Mists nothing of Aurora's was
+        on them. ]]
     local function LiftPanel(panel)
         if panel then
             panel:SetBackdropLayer("BACKGROUND", 1)
@@ -130,8 +131,8 @@ function private.FrameXML.RaidFinder()
 
     local PartyBackfill = _G.RaidFinderQueueFramePartyBackfill
     if private.isRetail and PartyBackfill then
-        -- Written out for this cover; Skin.LFGBackfillCoverTemplate
-        -- (Mainline/LFGFrame.lua) is not changed.
+        -- Written out for this cover; Aurora has no shared backfill cover
+        -- skin (Skin.LFGBackfillCoverTemplate was deleted, B329).
         for _, suffix in _G.ipairs({"BackfillButton", "NoBackfillButton"}) do
             local Button = _G["RaidFinderQueueFramePartyBackfill" .. suffix]
             if Button then

@@ -41,10 +41,9 @@ do --[[ FrameXML\LFDFrame.xml ]]
 end
 
 --[[ B261 Layer 2 for the party backfill cover's two buttons (tier B row
-    pulled forward by AT-D27 b, tasks.md 3.2.6.6). The cover's own skin,
-    Skin.LFGBackfillCoverTemplate (Mainline/LFGFrame.lua), puts the Layer 1
-    skin on both; it is written out here for this cover, and the shared
-    template is not changed (design.md, Layer 2 as built).
+    pulled forward by AT-D27 b, tasks.md 3.2.6.6), written out here for
+    this cover. Aurora's shared Skin.LFGBackfillCoverTemplate, which put the
+    Layer 1 skin on both, had no caller left and was deleted (B329).
 
     BackfillButton is enabled and disabled in LFDQueueFrameFindGroupButton_Update
     (Blizzard_GroupFinder/Mainline/LFDFrame.lua:679-683), the same update as

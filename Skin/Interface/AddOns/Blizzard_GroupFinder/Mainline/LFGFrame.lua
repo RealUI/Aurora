@@ -262,11 +262,6 @@ do
 
     function Skin.LFGCooldownCoverTemplate(Frame)
     end
-    function Skin.LFGBackfillCoverTemplate(Frame)
-        local name = Frame:GetName()
-        Skin.UIPanelButtonTemplate(_G[name .. "BackfillButton"])
-        Skin.UIPanelButtonTemplate(_G[name .. "NoBackfillButton"])
-    end
 end
 
 -- FrameXML, not AddOns: the dispatcher only runs private.AddOns.<name> once
