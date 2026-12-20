@@ -233,10 +233,6 @@ do --[[ FrameXML\LFGList.xml ]]
         Button.Right:Hide()
         Button.Middle:Hide()
     end
-    function Skin.LFGListSearchEntryTemplate(Button)
-        Skin.LFGListGroupDataDisplayTemplate(Button.DataDisplay)
-        Skin.UIMenuButtonStretchTemplate(Button.CancelButton)
-    end
 end
 
 function private.FrameXML.LFGList()
