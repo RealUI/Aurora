@@ -46,9 +46,6 @@ end
 
 do --[[ AddOns\Blizzard_Channels.xml ]]
     do --[[ ChannelButton.xml ]]
-        function Skin.ChannelButtonBaseTemplate(Button)
-            Skin.FrameTypeButton(Button)
-        end
         -- In place only (see Hook.ChannelListUpdate): a flat band on the
         -- existing Normal texture and a highlight wash; Blizzard's Update only
         -- touches NormalTexture's alpha, never its texture.
@@ -56,18 +53,6 @@ do --[[ AddOns\Blizzard_Channels.xml ]]
             local r, g, b = Color.button:GetRGB()
             Button.NormalTexture:SetColorTexture(r, g, b, 0.6)
             Util.SetHighlightColor(Button.HighlightTexture, 0.25)
-        end
-        function Skin.ChannelButtonTemplate(Button)
-            Skin.ChannelButtonBaseTemplate(Button)
-        end
-        function Skin.ChannelButtonTextTemplate(Button)
-            Skin.ChannelButtonTemplate(Button)
-        end
-        function Skin.ChannelButtonVoiceTemplate(Button)
-            Skin.ChannelButtonTemplate(Button)
-        end
-        function Skin.ChannelButtonCommunityTemplate(Button)
-            Skin.ChannelButtonTemplate(Button)
         end
     end
     do --[[ RosterButton.xml ]]
@@ -89,11 +74,7 @@ do --[[ AddOns\Blizzard_Channels.xml ]]
             -- Headers: post-hook on the list's Update, never the pool's
             -- Acquire (taint audit 2026-10-06, see Hook.ChannelListUpdate).
             _G.hooksecurefunc(ScrollFrame, "Update", Hook.ChannelListUpdate)
-            if private.isRetail then
-                Skin.ScrollFrameTemplate(ScrollFrame)
-            else
-                Skin.UIPanelScrollBarTemplate(ScrollFrame.ScrollBar)
-            end
+            Skin.ScrollFrameTemplate(ScrollFrame)
         end
     end
     do --[[ ChannelRoster.xml ]]
@@ -104,9 +85,6 @@ do --[[ AddOns\Blizzard_Channels.xml ]]
             -- RegisterFrameForVoiceActivityNotifications(), and storing
             -- values in a tainted context produces secret numbers that
             -- break MatchesUser() comparisons.
-            if not private.isRetail then
-                Skin.HybridScrollBarTemplate(Frame.ScrollFrame.scrollBar)
-            end
         end
     end
 end
@@ -136,19 +114,8 @@ function private.AddOns.Blizzard_Channels()
     ----====####################====----
     local CreateChannelPopup = _G.CreateChannelPopup
 
-    if private.isRetail then
-        Skin.DialogHeaderTemplate(CreateChannelPopup.Header)
-        Skin.DialogBorderTemplate(CreateChannelPopup.BG)
-    else
-        CreateChannelPopup.Title:ClearAllPoints()
-        CreateChannelPopup.Title:SetPoint("TOPLEFT")
-        CreateChannelPopup.Title:SetPoint("BOTTOMRIGHT", CreateChannelPopup, "TOPRIGHT", 0, -private.FRAME_TITLE_HEIGHT)
-
-        CreateChannelPopup.Titlebar:Hide()
-        CreateChannelPopup.Corner:Hide()
-
-        Skin.DialogBorderTemplate(CreateChannelPopup)
-    end
+    Skin.DialogHeaderTemplate(CreateChannelPopup.Header)
+    Skin.DialogBorderTemplate(CreateChannelPopup.BG)
     Skin.CreateChannelPopupEditBoxTemplate(CreateChannelPopup.Name)
     Skin.CreateChannelPopupEditBoxTemplate(CreateChannelPopup.Password)
     Skin.UICheckButtonTemplate(CreateChannelPopup.UseVoiceChat)
