@@ -125,13 +125,7 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
     local ICON_OPEN_MARK = 2
 
     local function SkinIconTab(Button)
-        for _, key in next, SQUARE_KEYS do
-            local region = Button[key]
-            if region then region:SetAlpha(0) end
-        end
-
         local Icon = Button.Icon
-        Base.CropIcon(Icon)
 
         -- The 36x35 icon stands above and inside the 44x32 tab, so the panel
         -- goes round the icon. The hover and pressed textures follow it.
@@ -154,6 +148,9 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
         mark:ClearAllPoints()
         mark:SetPoint("TOPLEFT", Icon, -ICON_OPEN_MARK, ICON_OPEN_MARK)
         mark:SetPoint("BOTTOMRIGHT", Icon, ICON_OPEN_MARK, -ICON_OPEN_MARK)
+
+        -- The icon fills the panel, so pressed has to be drawn over it.
+        Button:GetPushedTexture():SetDrawLayer("ARTWORK", 1)
     end
 
     --[[ Skin.TaintSafeTabSystemButtonTemplate(_Button_)
@@ -168,13 +165,14 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
 
     The strip releases its tabs and builds them again whenever it likes, so
     this only sets what `Init`, `HandleRotation` and `UpdateTabWidth` leave
-    alone: never the points or the size of a region, the label, the icon or
-    the tab. The panel is Aurora's frame. `Skin.TaintSafeFrameTypeButton` says
+    alone: never the points or the size of the tab, its label, its icon or
+    Blizzard's plates. The panel is Aurora's frame. `Skin.TaintSafeFrameTypeButton` says
     "not pooled"; on these tabs it was measured (CHECKPOINT S, retail and WoW
     Forever, 2026-12-21).
 
     Safe to call again, and meant to be: a tab made without an icon can come
-    back from a rebuild with one (WoW Forever's Pet tab, once a pet is out).
+    back from any rebuild with one, because the pool hands the buttons out in
+    another order (WoW Forever's Pet tab has no icon while no pet is out).
     What is done is recorded in Aurora's own table.
 
     **Args:**
@@ -186,13 +184,21 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
                 local region = Button[key]
                 if region then region:SetTexture("") end
             end
+            -- On a text tab too, where neither shows: the button may be an
+            -- icon tab after the next rebuild, before this runs again.
+            for _, key in next, SQUARE_KEYS do
+                local region = Button[key]
+                if region then region:SetAlpha(0) end
+            end
+            Base.CropIcon(Button.Icon)
 
             Skin.TaintSafeFrameTypeButton(Button, "panel")
             Button:ClearDisabledTexture()
             private.SetSkinned(Button, "text")
         end
 
-        if Button.squareMode and private.IsSkinned(Button) ~= "icon" then
+        -- No panel: the tab has been through Skin.FrameTypeButton.
+        if Button.squareMode and private.IsSkinned(Button) ~= "icon" and Skin.GetButtonPanel(Button) then
             SkinIconTab(Button)
             private.SetSkinned(Button, "icon")
         end
