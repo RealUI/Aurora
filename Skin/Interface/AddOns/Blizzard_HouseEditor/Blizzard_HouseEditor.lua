@@ -300,25 +300,15 @@ function private.AddOns.Blizzard_HouseEditor()
         -- StoragePanel has Filters
         -- (skinned via HousingTemplates HousingCatalogFiltersMixin:Initialize hook)
 
-        -- TabSystem tabs — skin by iterating children
-        -- (TabSystem frame doesn't have AcquireTab; that's on TabSystemOwnerMixin)
+        -- B293: the tabs below the panel (Storage, Market, Blueprints). All
+        -- three are made in the panel's OnLoad and never again, so no hook.
+        -- The tab skin keeps its own record.
         if StoragePanel.TabSystem then
-            local function SkinStorageTabs()
-                for _, tab in ipairs({StoragePanel.TabSystem:GetChildren()}) do
-                    if tab.Left and tab.LeftActive and not private.IsSkinned(tab) then
-                        private.SetSkinned(tab, true)
-                        Skin.TabSystemButtonTemplate(tab)
-                    end
+            for _, tab in ipairs({StoragePanel.TabSystem:GetChildren()}) do
+                if tab.Left and tab.LeftActive then
+                    Skin.TaintSafeTabSystemButtonTemplate(tab)
                 end
             end
-
-            -- Hook SetTab on the owner (StoragePanel) to skin tabs after creation
-            if StoragePanel.SetTab then
-                _G.hooksecurefunc(StoragePanel, "SetTab", SkinStorageTabs)
-            end
-
-            -- Skin any tabs that already exist
-            SkinStorageTabs()
         end
 
         -- CollapseButton
