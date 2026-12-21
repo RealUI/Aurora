@@ -66,7 +66,7 @@ local function SkinListPanel(panel)
     if panel.Header then panel.Header:SetAlpha(0) end
     if panel.DecorativeFoliage then panel.DecorativeFoliage:SetAlpha(0) end
 
-    Base.SetBackdrop(panel, Color.frame)
+    Base.SetBackdrop(panel, Color.frame, Util.GetFrameAlpha())
 
     if panel.ScrollBox then Skin.WowScrollBoxList(panel.ScrollBox) end
     if panel.ScrollBar then Skin.MinimalScrollBar(panel.ScrollBar) end
@@ -82,7 +82,7 @@ local function SkinCustomizationPane(pane)
     if pane.WoodHeader then pane.WoodHeader:SetAlpha(0) end
     if pane.Header then pane.Header:SetAlpha(0) end
 
-    Base.SetBackdrop(pane, Color.frame)
+    Base.SetBackdrop(pane, Color.frame, Util.GetFrameAlpha())
 
     -- Dye pane buttons
     if pane.ButtonFrame then
@@ -129,7 +129,7 @@ local function SkinPetCustomizationsPane(petPane)
     if petPane.HeaderBackground then petPane.HeaderBackground:SetAlpha(0) end
     if petPane.CornerBorder then petPane.CornerBorder:SetAlpha(0) end
     HideDecorativeRegions(petPane)
-    Base.SetBackdrop(petPane, Color.frame)
+    Base.SetBackdrop(petPane, Color.frame, Util.GetFrameAlpha())
 
     if petPane.SearchBox then Skin.SearchBoxTemplate(petPane.SearchBox) end
     if petPane.Filters then Skin.FilterButton(petPane.Filters) end
@@ -155,7 +155,7 @@ local function SkinRoomComponentPane(pane)
     if pane.Background then pane.Background:SetAlpha(0) end
     if pane.Header then pane.Header:SetAlpha(0) end
 
-    Base.SetBackdrop(pane, Color.frame)
+    Base.SetBackdrop(pane, Color.frame, Util.GetFrameAlpha())
 end
 
 
@@ -286,7 +286,8 @@ function private.AddOns.Blizzard_HouseEditor()
         if StoragePanel.CornerBorder then StoragePanel.CornerBorder:SetAlpha(0) end
         HideDecorativeRegions(StoragePanel)
 
-        Base.SetBackdrop(StoragePanel, Color.frame)
+        -- The opacity of a normal window: the frame colour's own is only 0.2.
+        Base.SetBackdrop(StoragePanel, Color.frame, Util.GetFrameAlpha())
 
         -- StoragePanel has OptionsContainer with ScrollBox/ScrollBar
         -- (skinned via HousingTemplates ScrollingHousingCatalogMixin:OnLoad hook)
