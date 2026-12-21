@@ -42,25 +42,15 @@ function private.AddOns.Blizzard_HousingCornerstone()
     Skin.DefaultPanelTemplate(HousingCornerstoneFrame)
     Skin.UIPanelCloseButton(HousingCornerstoneFrame.CloseButton)
 
-    -- Skin TabSystem tabs when they are created
+    -- B293: the two tabs along the bottom. Both are made in the frame's OnLoad
+    -- and never again, so no hook. The tab skin keeps its own record.
     local TabSystem = HousingCornerstoneFrame.TabSystem
     if TabSystem then
-        local function SkinTabSystemTabs()
-            for _, tab in ipairs({TabSystem:GetChildren()}) do
-                if tab.Left and tab.LeftActive and not private.IsSkinned(tab) then
-                    private.SetSkinned(tab, true)
-                    Skin.TabSystemButtonTemplate(tab)
-                end
+        for _, tab in ipairs({TabSystem:GetChildren()}) do
+            if tab.Left and tab.LeftActive then
+                Skin.TaintSafeTabSystemButtonTemplate(tab)
             end
         end
-
-        -- Hook SetTab to skin tabs after they're created
-        if HousingCornerstoneFrame.SetTab then
-            _G.hooksecurefunc(HousingCornerstoneFrame, "SetTab", SkinTabSystemTabs)
-        end
-
-        -- Skin any tabs that already exist
-        SkinTabSystemTabs()
     end
 
     ----
