@@ -568,6 +568,9 @@ function private.AddOns.Blizzard_Professions()
     end
 
     if CraftingPage.CreateMultipleInputBox then
+        -- The template draws its border twice under the same keys, so the
+        -- skin reaches only one of the two.
+        Util.HideFrameTextures(CraftingPage.CreateMultipleInputBox)
         Skin.NumericInputSpinnerTemplate(CraftingPage.CreateMultipleInputBox)
     end
 
