@@ -123,6 +123,8 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
     -- How far an icon tab's border and its open mark reach outside the icon.
     local ICON_BORDER = 1
     local ICON_OPEN_MARK = 2
+    -- Half the height of a tab's label, 10 in the template.
+    local LABEL_HALF = 5
 
     local function SkinIconTab(Button)
         local Icon = Button.Icon
@@ -165,8 +167,8 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
 
     The strip releases its tabs and builds them again whenever it likes, so
     this only sets what `Init`, `HandleRotation` and `UpdateTabWidth` leave
-    alone: never the points or the size of the tab, its label, its icon or
-    Blizzard's plates. The panel is Aurora's frame. `Skin.TaintSafeFrameTypeButton` says
+    alone: never the points or the size of the tab, its icon or Blizzard's
+    plates. The label gets two points of its own, see below. The panel is Aurora's frame. `Skin.TaintSafeFrameTypeButton` says
     "not pooled"; on these tabs it was measured (CHECKPOINT S, retail and WoW
     Forever, 2026-12-21).
 
@@ -191,6 +193,15 @@ do --[[ Blizzard_SharedXML\Mainline\TabSystem\TabSystemTemplates.lua ]]
                 if region then region:SetAlpha(0) end
             end
             Base.CropIcon(Button.Icon)
+
+            -- SetTabSelected moves the label up and down by its CENTER point
+            -- and never clears the others. With a top and a bottom of its own
+            -- the label stays in the middle, and its width stays Blizzard's.
+            local Text = Button.Text
+            if Text then
+                Text:SetPoint("TOP", Button, "CENTER", 0, LABEL_HALF)
+                Text:SetPoint("BOTTOM", Button, "CENTER", 0, -LABEL_HALF)
+            end
 
             Skin.TaintSafeFrameTypeButton(Button, "panel")
             Button:ClearDisabledTexture()
