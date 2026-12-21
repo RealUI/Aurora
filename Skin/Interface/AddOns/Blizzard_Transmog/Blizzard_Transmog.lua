@@ -26,9 +26,21 @@ do
     --[[ AddOns\Blizzard_Transmog.lua ]]
     -- Skin template for the wardrobe collection tabs (Items / Sets / Custom Sets / Situations)
     function Skin.TransmogWardrobeCollectionTabTemplate(Button)
-        Skin.TabSystemButtonTemplate(Button)
-        if Button.SelectedHighlight then
-            Button.SelectedHighlight:SetAlpha(0)
+        Skin.TaintSafeTabSystemButtonTemplate(Button)
+
+        -- The panel sits on the same frame level as the window's NineSlice,
+        -- where RealUI draws its stripes at BACKGROUND -6: go above them.
+        local panel = Skin.GetButtonPanel(Button)
+        if panel then
+            panel:SetBackdropLayer("BACKGROUND", -4)
+        end
+
+        -- Blizzard's glow line under the open tab. Its atlas is set in XML
+        -- only, so an emptied one stays empty; Blizzard shows and hides the
+        -- frame around it.
+        local SelectedHighlight = Button.SelectedHighlight
+        if SelectedHighlight and SelectedHighlight.Highlight then
+            SelectedHighlight.Highlight:SetTexture("")
         end
     end
 
@@ -224,30 +236,13 @@ function private.AddOns.Blizzard_Transmog()
                 WardrobeCollection.Background:SetAlpha(0)
             end
 
-            -- Skin the tab buttons (Items / Sets / Custom Sets / Situations)
+            -- B293: the tab buttons (Items / Sets / Custom Sets / Situations).
+            -- All four are made in the wardrobe's OnLoad and never again, so
+            -- no hook on the strip or its pool. The tab skin keeps its own
+            -- record.
             if WardrobeCollection.TabHeaders then
-                local function SkinWardrobeTab(tab)
-                    if tab and not private.IsSkinned(tab) then
-                        private.SetSkinned(tab, true)
-                        Skin.TransmogWardrobeCollectionTabTemplate(tab)
-                    end
-                end
-
                 for _, tab in ipairs({WardrobeCollection.TabHeaders:GetChildren()}) do
-                    SkinWardrobeTab(tab)
-                end
-
-                -- Hook tab creation for dynamically added tabs
-                if WardrobeCollection.TabHeaders.tabPool then
-                    _G.hooksecurefunc(
-                        WardrobeCollection.TabHeaders.tabPool,
-                        "Acquire",
-                        function(pool)
-                            for tab in pool:EnumerateActive() do
-                                SkinWardrobeTab(tab)
-                            end
-                        end
-                    )
+                    Skin.TransmogWardrobeCollectionTabTemplate(tab)
                 end
             end
 
