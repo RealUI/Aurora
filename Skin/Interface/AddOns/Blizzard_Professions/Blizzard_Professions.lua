@@ -696,35 +696,23 @@ function private.AddOns.Blizzard_Professions()
         end
     end
 
-    -- Blizzard's ProfessionSpecTabMixin:SetState anchors the lock/state icon to
-    -- Text's RIGHT edge. Aurora's tab skin sets Text to fill the whole tab, so
-    -- that anchor lands on the tab's edge and the lock bleeds into the next tab.
-    -- Re-anchor it inside the tab after every SetState.
-    local function SpecTabSetState(tab)
-        if tab.StateIcon and tab.StateIcon:IsShown() then
-            tab.StateIcon:ClearAllPoints()
-            tab.StateIcon:SetPoint("RIGHT", tab, "RIGHT", -6, 0)
-        end
-    end
-    local function SkinSpecTab(tab)
-        if private.IsSkinned(tab) then return end
-        private.SetSkinned(tab, true)
-        Skin.TabSystemButtonTemplate(tab)
-        if tab.BottomBorderGlow then tab.BottomBorderGlow:SetAlpha(0) end
-        if tab.SetState then
-            _G.hooksecurefunc(tab, "SetState", SpecTabSetState)
-            SpecTabSetState(tab)
-        end
-    end
-    if SpecPage.ButtonsParent then
-        for _, child in ipairs({SpecPage.ButtonsParent:GetChildren()}) do
-            if child.Left and child.LeftActive then
-                SkinSpecTab(child)
+    -- B293: the specialization tabs come from a pool that is filled when a
+    -- profession is set, long after this. Blizzard announces the picked tab at
+    -- the end of that (and on every click), so a callback of Aurora's own and
+    -- a timer do it, with no hook on the page or a tab. The tab skin keeps its
+    -- own record. The lock stays next to the label, where SetState puts it.
+    if SpecPage.tabsPool then
+        local function SkinSpecTabs()
+            for tab in SpecPage.tabsPool:EnumerateActive() do
+                Skin.TaintSafeTabSystemButtonTemplate(tab)
+                -- The line under the open tab; its atlas is set in XML only.
+                if tab.BottomBorderGlow then tab.BottomBorderGlow:SetTexture("") end
             end
         end
-    end
-    if _G.ProfessionSpecTabMixin then
-        _G.hooksecurefunc(_G.ProfessionSpecTabMixin, "OnLoad", SkinSpecTab)
+        _G.EventRegistry:RegisterCallback("ProfessionsSpecializations.TabSelected", function()
+            _G.C_Timer.After(0, SkinSpecTabs)
+        end, {})
+        SkinSpecTabs() -- the tabs may be there already
     end
 
     if SpecPage.UndoButton then Skin.SquareIconButtonTemplate(SpecPage.UndoButton) end
@@ -805,37 +793,21 @@ function private.AddOns.Blizzard_Professions()
         if BrowseFrame.SearchButton then Skin.UIPanelButtonTemplate(BrowseFrame.SearchButton) end
         if BrowseFrame.BackButton then Skin.UIPanelButtonTemplate(BrowseFrame.BackButton) end
 
-        local function HideOrderTypeTabLayers(tab)
-            if tab.Glow then tab.Glow:SetAlpha(0) end
-            if tab.LeftActive then tab.LeftActive:SetAlpha(0) end
-            if tab.MiddleActive then tab.MiddleActive:SetAlpha(0) end
-            if tab.RightActive then tab.RightActive:SetAlpha(0) end
-            if tab.LeftHighlight then tab.LeftHighlight:SetAlpha(0) end
-            if tab.MiddleHighlight then tab.MiddleHighlight:SetAlpha(0) end
-            if tab.RightHighlight then tab.RightHighlight:SetAlpha(0) end
-        end
-
+        -- B293: the four tabs are declared in Blizzard's XML, so no hook for the
+        -- look. The tab skin keeps its own record.
         local function SkinOrderTypeTab(tab)
-            if not private.IsSkinned(tab) then
-                private.SetSkinned(tab, true)
-                Skin.TabSystemButtonTemplate(tab)
+            if private.IsSkinned(tab) then return end
+            Skin.TaintSafeTabSystemButtonTemplate(tab)
 
-                -- Store Aurora's intended size for CraftSim resilience
-                tab._auroraTabWidth, tab._auroraTabHeight = tab:GetSize()
-
-                -- Clamp back if another addon oversizes the tab (>150% of Aurora's values)
-                _G.hooksecurefunc(tab, "SetSize", function(self, newW, newH)
-                    if self._auroraTabWidth and (newW > self._auroraTabWidth * 1.5 or newH > self._auroraTabHeight * 1.5) then
-                        self:SetSize(self._auroraTabWidth, self._auroraTabHeight)
-                    end
-                end)
-
-                if tab.SetTabSelected then
-                    _G.hooksecurefunc(tab, "SetTabSelected", HideOrderTypeTabLayers)
+            -- Aurora #167: CraftSim can oversize these tabs. Put the size back
+            -- when another addon sets more than half again of it. Blizzard only
+            -- sets their width, so this never runs from its own code.
+            local tabWidth, tabHeight = tab:GetSize()
+            _G.hooksecurefunc(tab, "SetSize", function(self, newW, newH)
+                if newW > tabWidth * 1.5 or newH > tabHeight * 1.5 then
+                    self:SetSize(tabWidth, tabHeight)
                 end
-            end
-
-            HideOrderTypeTabLayers(tab)
+            end)
         end
         for _, tab in ipairs({
             BrowseFrame.PublicOrdersButton,
