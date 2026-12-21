@@ -51,7 +51,7 @@ end
 
 do --[[ SharedXML\FriendsFrame.xml ]]
     function Skin.FriendsTabTemplate(Button)
-        Skin.TabSystemButtonTemplate(Button)
+        Skin.TaintSafeTabSystemButtonTemplate(Button)
     end
     function Skin.FriendsFrameSlider(Slider)
         Skin.HybridScrollBarTrimTemplate(Slider)
@@ -268,9 +268,11 @@ function private.FrameXML.FriendsFrame()
         FriendsFrameStatusDropdown:SetWidth(50)
     end
 
+    -- B293: all three tabs are made in the header's OnLoad. No Util.SkinOnce:
+    -- the tab skin keeps its own record.
     local FriendsTabHeader = _G.FriendsTabHeader
     for _, tab in next, {FriendsTabHeader.TabSystem:GetChildren()} do
-        Util.SkinOnce(tab, Skin.FriendsTabTemplate)
+        Skin.FriendsTabTemplate(tab)
     end
 
     ----------------------
