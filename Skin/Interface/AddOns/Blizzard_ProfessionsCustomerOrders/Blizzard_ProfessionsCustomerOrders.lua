@@ -3,7 +3,7 @@ if private.shouldSkip() then return end
 
 local Aurora = private.Aurora
 local Base, Hook, Skin = Aurora.Base, Aurora.Hook, Aurora.Skin
-local Util = Aurora.Util
+local Color, Util = Aurora.Color, Aurora.Util
 
 -- B261 (task 5.3): order frame tabs already skinned, Blizzard's two and any
 -- an addon adds. Was `_auroraOrderTabSkinned` on the Blizzard button. The
@@ -45,50 +45,162 @@ do --[[ AddOns\Blizzard_ProfessionsCustomerOrders.lua ]]
         end
     end
 
-    -- Skin a recipe list row acquired from the ScrollBox element factory.
-    local function SkinRecipeListRow(button)
-        if not button or private.IsSkinned(button) then return end
-        private.SetSkinned(button, true)
+    -- B406: the category rows (ProfessionsCustomerOrdersCategoryButtonTemplate).
+    -- Init sets the atlases, sizes and alpha of the three plates again on every
+    -- pass, so this runs after each Init and not once per row. Flat, as the
+    -- auction house's category list. `Lines` (the tree marker of the third
+    -- level) stays.
+    function Skin.ProfessionsCustomerOrdersCategoryButtonTemplate(Button)
+        Button.NormalTexture:SetAlpha(0)
+        Util.SetHighlightColor(Button.SelectedTexture, 0.5)
+        Util.SetHighlightColor(Button.HighlightTexture, 0.3)
 
-        if button.Icon then
-            Base.CropIcon(button.Icon, button)
+        -- The gold divider under "Start Recrafting Order"
+        Button.SpacerLine:SetColorTexture(Color.gray:GetRGB())
+        Button.SpacerLine:SetHeight(1)
+    end
+
+    -- The item name cell. The icon sits on this cell, a pooled child of the
+    -- row, not on the row itself.
+    function Skin.ProfessionsCustomerTableCellItemNameTemplate(Frame)
+        Base.CropIcon(Frame.Icon, Frame)
+        Frame.IconBorder:SetAlpha(0)
+    end
+
+    local function SkinTableRow(row)
+        if row.HighlightTexture then
+            Util.SetHighlightColor(row.HighlightTexture, 0.3)
         end
-        if button.IconBorder then
-            button.IconBorder:SetAlpha(0)
+    end
+    -- Rows and cells are pooled apart, so a row already seen can carry a new
+    -- cell: check both on every sweep.
+    local function SweepTableRow(row)
+        Util.SkinOnce(row, SkinTableRow)
+        for _, cell in next, { row:GetChildren() } do
+            if cell.Icon and cell.IconBorder then
+                Util.SkinOnce(cell, Skin.ProfessionsCustomerTableCellItemNameTemplate)
+            end
         end
     end
 
-    -- Skin an order list row (MyOrders tab) acquired from the ScrollBox element factory.
-    local function SkinOrderListRow(button)
-        if not button or private.IsSkinned(button) then return end
-        private.SetSkinned(button, true)
-
-        if button.Icon then
-            Base.CropIcon(button.Icon, button)
-        end
-        if button.IconBorder then
-            button.IconBorder:SetAlpha(0)
+    -- Column headers (ProfessionsCrafterTableHeaderStringTemplate). `Arrow` is
+    -- Blizzard's: it shows the sort direction.
+    function Hook.ProfessionsCustomerOrders_SweepHeaders(HeaderContainer)
+        for _, header in next, { HeaderContainer:GetChildren() } do
+            if header.Left and header.Middle and header.Right then
+                Util.SkinOnce(header, Skin.ColumnDisplayButtonShortTemplate)
+            end
         end
     end
 
-    -- Hook ScrollBox Update to skin dynamically created recipe list rows.
-    function Hook.ProfessionsCustomerOrdersRecipeListScrollBoxUpdate(scrollBox)
-        for _, child in next, { scrollBox.ScrollTarget:GetChildren() } do
-            SkinRecipeListRow(child)
-        end
+    -- A list panel: background, inset border, scroll box, scroll bar.
+    local function SkinList(Frame)
+        Util.HideNineSlice(Frame)
+        Frame.Background:SetAlpha(0)
+        Skin.WowScrollBoxList(Frame.ScrollBox)
+        Skin.MinimalScrollBar(Frame.ScrollBar)
     end
 
-    -- Hook ScrollBox Update to skin dynamically created order list rows (MyOrders).
-    function Hook.ProfessionsCustomerOrdersMyOrdersScrollBoxUpdate(scrollBox)
-        for _, child in next, { scrollBox.ScrollTarget:GetChildren() } do
-            SkinOrderListRow(child)
+    function Skin.ProfessionsCustomerOrdersRecipeCategoryListTemplate(Frame)
+        SkinList(Frame)
+
+        local function OnInitializedFrame(_, button)
+            Skin.ProfessionsCustomerOrdersCategoryButtonTemplate(button)
         end
+        Frame.ScrollBox:ForEachFrame(Skin.ProfessionsCustomerOrdersCategoryButtonTemplate)
+        _G.ScrollUtil.AddInitializedFrameCallback(Frame.ScrollBox, OnInitializedFrame, OnInitializedFrame)
     end
 
-    -- Hook ScrollBox Update to skin dynamically created current listings rows (Form).
-    function Hook.ProfessionsCustomerOrdersCurrentListingsScrollBoxUpdate(scrollBox)
-        for _, child in next, { scrollBox.ScrollTarget:GetChildren() } do
-            SkinOrderListRow(child)
+    -- A list with columns (recipes, my orders, current listings). The rows are
+    -- swept on OnUpdate, the event a ScrollBox sends when an update is done:
+    -- the table builder adds the cells from the same OnInitializedFrame event
+    -- we would use, in no fixed order.
+    function Skin.ProfessionsCustomerOrdersTableList(Frame)
+        SkinList(Frame)
+        Hook.ProfessionsCustomerOrders_SweepHeaders(Frame.HeaderContainer)
+
+        local ScrollBox = Frame.ScrollBox
+        local function OnUpdate()
+            ScrollBox:ForEachFrame(SweepTableRow)
+        end
+        OnUpdate()
+        ScrollBox:RegisterCallback(_G.ScrollBoxListMixin.Event.OnUpdate, OnUpdate, OnUpdate)
+    end
+
+    -- ProfessionsButtonTemplate item buttons: reagent slots, quality dialog.
+    -- Blizzard_Professions.lua has the skin and hooks the mixin tables, but
+    -- only once the crafting window has loaded, and never for buttons made
+    -- before that. This window can open first, so its buttons get their own
+    -- hooks. With both in place the work is done twice, to the same result.
+    local function UpdateSlotQuality(Button, quality)
+        Button.IconBorder:Hide()
+
+        local color
+        if quality and quality > _G.Enum.ItemQuality.Poor then
+            color = _G.BAG_ITEM_QUALITY_COLORS[quality]
+        end
+        if color then
+            Button:SetBackdropBorderColor(color.r, color.g, color.b)
+        else
+            Button:SetBackdropBorderColor(0, 0, 0)
+        end
+    end
+    local function ClearSlotQuality(Button)
+        UpdateSlotQuality(Button)
+    end
+    local function SkinItemButton(Button)
+        Util.SkinOnce(Button, Skin.ProfessionsButtonTemplate)
+        _G.hooksecurefunc(Button, "SetSlotQuality", UpdateSlotQuality)
+    end
+
+    function Skin.ProfessionsCustomerOrdersReagentSlot(Slot)
+        local Button = Slot.Button
+        SkinItemButton(Button)
+        -- The ring around choice reagents; Blizzard only shows and hides it.
+        Button.CropFrame:SetAlpha(0)
+
+        -- Blizzard puts the rounded slot art back on every Init. The green
+        -- plus of a required choice is kept (B40).
+        _G.hooksecurefunc(Button, "SetModifyingRequired",
+            Hook.ProfessionsReagentSlotButtonMixin.SetModifyingRequired)
+        -- An emptied slot sends no quality: drop the last reagent's colour.
+        _G.hooksecurefunc(Button, "Init", ClearSlotQuality)
+        _G.hooksecurefunc(Button, "Clear", ClearSlotQuality)
+
+        Skin.UICheckButtonTemplate(Slot.Checkbox)
+    end
+
+    -- ProfessionsRecraftSlotTemplate. The arrows, the glow of the empty slot
+    -- and its green plus tell the player what to do and stay Blizzard's.
+    function Skin.ProfessionsCustomerOrdersRecraftSlot(Frame)
+        Skin.FrameTypeItemButton(Frame.InputSlot)
+        Skin.FrameTypeItemButton(Frame.OutputSlot)
+
+        -- Both are shown again on every Init: alpha lasts, Hide does not.
+        Frame.InputSlot.BorderTexture:SetAlpha(0)
+        Frame.OutputSlot.ItemFrame:SetAlpha(0)
+    end
+
+    function Skin.ProfessionsCustomerOrdersQualityDialog(Frame)
+        -- The sheet behind the reagents, the frame's only own texture
+        Util.HideFrameTextures(Frame)
+        Skin.DefaultPanelFlatTemplate(Frame)
+        -- It opens on top of the form: nearly opaque, as B395, or the form
+        -- shows through.
+        Base.SetBackdropColor(Frame.NineSlice, Util.GetTextureKit().backdrop,
+            _G.math.max(Util.GetFrameAlpha() or 0, 0.9))
+
+        Skin.UIPanelCloseButtonDefaultAnchors(Frame.ClosePanelButton)
+        Skin.UIPanelButtonTemplate(Frame.CancelButton)
+        Skin.UIPanelButtonTemplate(Frame.AcceptButton)
+
+        for i = 1, 3 do
+            local Container = Frame["Container"..i]
+            SkinItemButton(Container.Button)
+            -- The template draws its border twice under the same keys, so the
+            -- skin reaches only one of the two.
+            Util.HideFrameTextures(Container.EditBox)
+            Skin.NumericInputSpinnerTemplate(Container.EditBox)
         end
     end
 end
@@ -98,9 +210,15 @@ function private.AddOns.Blizzard_ProfessionsCustomerOrders()
     if not Frame then return end
 
     ------------------------------------
-    -- Main frame (PortraitFrameTemplate)
+    -- Main frame
     ------------------------------------
-    Skin.FrameTypeFrame(Frame)
+    Skin.PortraitFrameTemplate(Frame)
+
+    Skin.InsetFrameTemplate(Frame.MoneyFrameInset)
+    Skin.ThinGoldEdgeTemplate(Frame.MoneyFrameBorder)
+    -- The right end cap has no key; same frame as the auction house's.
+    local _, _, _, border = Frame.MoneyFrameBorder:GetRegions()
+    border:Hide()
 
     ------------------------------------
     -- Tabs
@@ -118,169 +236,79 @@ function private.AddOns.Blizzard_ProfessionsCustomerOrders()
     Frame:HookScript("OnShow", Hook.ProfessionsCustomerOrdersFrame_RefreshTabs)
 
     ------------------------------------
-    -- Money frame inset
-    ------------------------------------
-    if Frame.MoneyFrameInset then
-        Base.StripBlizzardTextures(Frame.MoneyFrameInset)
-    end
-    if Frame.MoneyFrameBorder then
-        Base.StripBlizzardTextures(Frame.MoneyFrameBorder)
-    end
-
-    ------------------------------------
     -- Browse Orders tab
     ------------------------------------
     local BrowseOrders = Frame.BrowseOrders
-    if BrowseOrders then
-        -- Search bar buttons
-        local SearchBar = BrowseOrders.SearchBar
-        if SearchBar then
-            if SearchBar.SearchButton then
-                Skin.FrameTypeButton(SearchBar.SearchButton)
-            end
-            if SearchBar.FavoritesSearchButton then
-                Skin.FrameTypeButton(SearchBar.FavoritesSearchButton)
-            end
-        end
 
-        -- Category list
-        local CategoryList = BrowseOrders.CategoryList
-        if CategoryList then
-            Util.HideNineSlice(CategoryList)
-            if CategoryList.Background then
-                CategoryList.Background:SetAlpha(0)
-            end
-        end
+    -- The star and the dropdown's reset button stay Blizzard's: they show
+    -- whether there are favorites, and whether a filter is set.
+    local SearchBar = BrowseOrders.SearchBar
+    Skin.SquareIconButtonTemplate(SearchBar.FavoritesSearchButton)
+    Skin.SearchBoxTemplate(SearchBar.SearchBox)
+    Skin.UIPanelButtonTemplate(SearchBar.SearchButton)
+    Skin.DropdownButton(SearchBar.FilterDropdown)
 
-        -- Recipe list
-        local RecipeList = BrowseOrders.RecipeList
-        if RecipeList then
-            Util.HideNineSlice(RecipeList)
-            if RecipeList.Background then
-                RecipeList.Background:SetAlpha(0)
-            end
+    Skin.ProfessionsCustomerOrdersRecipeCategoryListTemplate(BrowseOrders.CategoryList)
 
-            -- Hook ScrollBox Update to skin recipe list rows as they are created
-            if RecipeList.ScrollBox then
-                _G.hooksecurefunc(RecipeList.ScrollBox, "Update", Hook.ProfessionsCustomerOrdersRecipeListScrollBoxUpdate)
-            end
-        end
-    end
+    local RecipeList = BrowseOrders.RecipeList
+    Skin.ProfessionsCustomerOrdersTableList(RecipeList)
+    -- This page builds its headers again on every show and search.
+    _G.hooksecurefunc(BrowseOrders, "SetupTable", function()
+        Hook.ProfessionsCustomerOrders_SweepHeaders(RecipeList.HeaderContainer)
+    end)
 
     ------------------------------------
     -- My Orders tab
     ------------------------------------
     local MyOrdersPage = Frame.MyOrdersPage
-    if MyOrdersPage then
-        if MyOrdersPage.RefreshButton then
-            Skin.FrameTypeButton(MyOrdersPage.RefreshButton)
-        end
-
-        local OrderList = MyOrdersPage.OrderList
-        if OrderList then
-            Util.HideNineSlice(OrderList)
-            if OrderList.Background then
-                OrderList.Background:SetAlpha(0)
-            end
-
-            -- Hook ScrollBox Update to skin order list rows as they are created
-            if OrderList.ScrollBox then
-                _G.hooksecurefunc(OrderList.ScrollBox, "Update", Hook.ProfessionsCustomerOrdersMyOrdersScrollBoxUpdate)
-            end
-        end
-    end
+    Skin.RefreshButtonTemplate(MyOrdersPage.RefreshButton)
+    Skin.ProfessionsCustomerOrdersTableList(MyOrdersPage.OrderList)
 
     ------------------------------------
     -- Order Form
     ------------------------------------
     local Form = Frame.Form
-    if Form then
-        -- Back button
-        if Form.BackButton then
-            Skin.FrameTypeButton(Form.BackButton)
-        end
-
-        -- Output icon (recipe icon)
-        if Form.OutputIcon then
-            Base.CropIcon(Form.OutputIcon)
-        end
-
-        -- Left and right panel backgrounds
-        if Form.LeftPanelBackground then
-            Util.HideNineSlice(Form.LeftPanelBackground)
-            if Form.LeftPanelBackground.Background then
-                Form.LeftPanelBackground.Background:SetAlpha(0)
-            end
-        end
-        if Form.RightPanelBackground then
-            Util.HideNineSlice(Form.RightPanelBackground)
-            if Form.RightPanelBackground.Background then
-                Form.RightPanelBackground.Background:SetAlpha(0)
-            end
-        end
-
-        -- Recipe header decorative texture
-        if Form.RecipeHeader then
-            Form.RecipeHeader:SetAlpha(0)
-        end
-
-        -- Checkboxes
-        if Form.AllocateBestQualityCheckbox then
-            Skin.FrameTypeCheckButton(Form.AllocateBestQualityCheckbox)
-        end
-        if Form.TrackRecipeCheckbox and Form.TrackRecipeCheckbox.Checkbox then
-            Skin.FrameTypeCheckButton(Form.TrackRecipeCheckbox.Checkbox)
-        end
-
-        -- Payment container buttons
-        local PaymentContainer = Form.PaymentContainer
-        if PaymentContainer then
-            if PaymentContainer.ListOrderButton then
-                Skin.FrameTypeButton(PaymentContainer.ListOrderButton)
-            end
-            if PaymentContainer.CancelOrderButton then
-                Skin.FrameTypeButton(PaymentContainer.CancelOrderButton)
-            end
-
-            -- Note edit box border
-            if PaymentContainer.NoteEditBox and PaymentContainer.NoteEditBox.Border then
-                PaymentContainer.NoteEditBox.Border:SetAlpha(0)
-            end
-        end
-
-        -- Current listings panel
-        local CurrentListings = Form.CurrentListings
-        if CurrentListings then
-            Base.StripBlizzardTextures(CurrentListings)
-
-            if CurrentListings.CloseButton then
-                Skin.FrameTypeButton(CurrentListings.CloseButton)
-            end
-
-            local CLOrderList = CurrentListings.OrderList
-            if CLOrderList then
-                Util.HideNineSlice(CLOrderList)
-                if CLOrderList.Background then
-                    CLOrderList.Background:SetAlpha(0)
-                end
-
-                -- Hook ScrollBox Update to skin current listings rows
-                if CLOrderList.ScrollBox then
-                    _G.hooksecurefunc(CLOrderList.ScrollBox, "Update", Hook.ProfessionsCustomerOrdersCurrentListingsScrollBoxUpdate)
-                end
-            end
-        end
-
-        -- Reagent slot pool — wrap Acquire to skin reagent icons dynamically
-        if Form.reagentSlotPool then
-            Util.WrapPoolAcquire(Form.reagentSlotPool, function(slot)
-                if private.IsSkinned(slot) then return end
-                private.SetSkinned(slot, true)
-
-                if slot.Button then
-                    Base.CropIcon(slot.Button)
-                end
-            end)
-        end
+    Form.RecipeHeader:SetAlpha(0)
+    for _, Panel in next, { Form.LeftPanelBackground, Form.RightPanelBackground } do
+        Util.HideNineSlice(Panel)
+        Panel.Background:SetAlpha(0)
     end
+
+    Skin.UIPanelButtonTemplate(Form.BackButton)
+    Skin.CircularGiantItemButtonTemplate(Form.OutputIcon)
+    Skin.ProfessionsCustomerOrdersRecraftSlot(Form.RecraftSlot)
+
+    Skin.DropdownButton(Form.MinimumQuality.Dropdown)
+    Skin.DropdownButton(Form.OrderRecipientDropdown)
+    Skin.InputBoxTemplate(Form.OrderRecipientTarget)
+    Skin.UIMenuButtonStretchTemplate(Form.OrderRecipientDisplay.SocialDropdown)
+
+    Skin.UICheckButtonTemplate(Form.TrackRecipeCheckbox.Checkbox)
+    Skin.UICheckButtonTemplate(Form.AllocateBestQualityCheckbox)
+
+    -- Dark grey on the dark window
+    Form.ReagentContainer.RecraftInfoText:SetTextColor(Color.grayLight:GetRGB())
+
+    -- On Acquire and not from a sweep after UpdateReagentSlots: the skin
+    -- clears the button's art once, and must do so before Blizzard's Init
+    -- draws the green plus and sets the quality. It moves and sizes nothing
+    -- that Blizzard lays out.
+    Util.WrapPoolAcquire(Form.reagentSlotPool, Skin.ProfessionsCustomerOrdersReagentSlot)
+
+    local PaymentContainer = Form.PaymentContainer
+    PaymentContainer.NoteEditBox.Border:SetAlpha(0)
+    Skin.ScrollingEditBoxTemplate(PaymentContainer.NoteEditBox.ScrollingEditBox)
+    Skin.LargeMoneyInputFrameTemplate(PaymentContainer.TipMoneyInputFrame)
+    Skin.DropdownButton(PaymentContainer.DurationDropdown)
+    Skin.UIPanelButtonTemplate(PaymentContainer.ListOrderButton)
+    Skin.UIPanelButtonTemplate(PaymentContainer.CancelOrderButton)
+
+    Skin.ProfessionsCustomerOrdersQualityDialog(Form.QualityDialog)
+
+    -- Current listings, the panel beside the window
+    local CurrentListings = Form.CurrentListings
+    Skin.DefaultPanelTemplate(CurrentListings)
+    CurrentListings.TopTileStreaks:SetTexture("")
+    Skin.UIPanelButtonTemplate(CurrentListings.CloseButton)
+    Skin.ProfessionsCustomerOrdersTableList(CurrentListings.OrderList)
 end
