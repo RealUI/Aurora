@@ -59,8 +59,10 @@ function private.FrameXML.BankFrame()
             Skin.BagSearchBoxTemplate(BankFrame.BankItemSearchBox)
         end
 
+        -- B293: both tabs (Bank, Warband Bank) are made in the frame's OnLoad
+        -- and never again, so no hook. The tab skin keeps its own record.
         for _, tab in next, {BankFrame.TabSystem:GetChildren()} do
-            Skin.PanelTabButtonTemplate(tab)
+            Skin.TaintSafeTabSystemButtonTemplate(tab)
         end
 
         --[[ BankPanel ]]--
