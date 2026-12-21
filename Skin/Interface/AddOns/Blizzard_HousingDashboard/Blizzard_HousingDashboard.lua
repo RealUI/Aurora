@@ -211,21 +211,23 @@ function private.AddOns.Blizzard_HousingDashboard()
     ----
     local ContentFrame = HouseInfoContent.ContentFrame
     if ContentFrame then
-        -- Skin TabSystem top tabs when they are created
-        local function SkinTabSystemTabs()
-            if ContentFrame.TabSystem then
+        -- B293: the two top tabs. Initialize makes them the first time the
+        -- house list comes in, after this skin has run, and picks one in the
+        -- same call. So the hook only starts a timer: nothing of Aurora's
+        -- touches a tab inside Blizzard's update. The tab skin keeps its own
+        -- record, so later house list updates change nothing.
+        if ContentFrame.TabSystem and ContentFrame.Initialize then
+            local function SkinTabs()
                 for _, tab in ipairs({ContentFrame.TabSystem:GetChildren()}) do
-                    if tab.Left and tab.LeftActive and not private.IsSkinned(tab) then
-                        private.SetSkinned(tab, true)
-                        Skin.TabSystemButtonTemplate(tab)
+                    if tab.Left and tab.LeftActive then
+                        Skin.TaintSafeTabSystemButtonTemplate(tab)
                     end
                 end
             end
-        end
-
-        -- Hook Initialize to skin tabs after they're created
-        if ContentFrame.Initialize then
-            _G.hooksecurefunc(ContentFrame, "Initialize", SkinTabSystemTabs)
+            _G.hooksecurefunc(ContentFrame, "Initialize", function()
+                _G.C_Timer.After(0, SkinTabs)
+            end)
+            SkinTabs() -- the tabs may be there already
         end
 
         ----
