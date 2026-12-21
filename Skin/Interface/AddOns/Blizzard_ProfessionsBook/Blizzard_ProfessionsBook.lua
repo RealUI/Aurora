@@ -61,10 +61,11 @@ do --[[ AddOns\Blizzard_ProfessionsBook ]]
         Frame.icon:SetSize(81, 81)
         Base.CropIcon(Frame.icon, Frame)
 
+        -- The spell buttons are protected, and the book can load in combat (a
+        -- profession on an action button), where SetPoint on them is blocked.
+        -- They stay where Blizzard puts them. (B404)
         Skin.ProfessionButtonTemplate(Frame.SpellButton2)
-        Frame.SpellButton2:SetPoint("TOPRIGHT", -109, 0)
         Skin.ProfessionButtonTemplate(Frame.SpellButton1)
-        Frame.SpellButton1:SetPoint("TOPLEFT", Frame.SpellButton2, "BOTTOMLEFT", 0, -3)
         Skin.ProfessionStatusBarTemplate(Frame.StatusBar)
         Frame.StatusBar:ClearAllPoints()
         Frame.StatusBar:SetPoint("BOTTOMLEFT", Frame.icon, "BOTTOMRIGHT", 9, 5)
