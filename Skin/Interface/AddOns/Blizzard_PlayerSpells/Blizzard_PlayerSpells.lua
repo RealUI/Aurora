@@ -1029,8 +1029,9 @@ function private.AddOns.Blizzard_PlayerSpells()
     end
 
     -- B293: the category tabs. UpdateAllSpellData releases and builds them
-    -- again, and on WoW Forever a new skill line or a pet brings a tab that is
-    -- not skinned yet, so the timer after it, below, sweeps once more.
+    -- again, in another order. On WoW Forever a new skill line brings a tab that
+    -- is not skinned yet, and any rebuild can put an icon on the button that was
+    -- the Pet tab without one, so the timer after it, below, sweeps once more.
     local function SkinCategoryTabs()
         SkinTabStrip(SpellBookFrame.CategoryTabSystem, Skin.SpellBookCategoryTabTemplate)
     end
