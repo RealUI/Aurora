@@ -503,6 +503,12 @@ function private.AddOns.Blizzard_Professions()
             Skin.UICheckButtonTemplate(SchematicForm.AllocateBestQualityCheckbox)
         end
 
+        -- Opens from a reagent that comes in several qualities. The skin is in
+        -- Blizzard_ProfessionsCustomerOrders.lua, whose form has the same one.
+        if SchematicForm.QualityDialog then
+            Skin.ProfessionsCustomerOrdersQualityDialog(SchematicForm.QualityDialog)
+        end
+
         local Details = SchematicForm.Details
         if Details then
             local CraftingChoices = Details.CraftingChoicesContainer
@@ -888,6 +894,12 @@ function private.AddOns.Blizzard_Professions()
                     if region:IsObjectType("Texture") then region:SetAlpha(0) end
                 end
             end
+            -- This page has a recipe form of its own, with its own dialog.
+            local OrderForm = OrderDetails.SchematicForm
+            if OrderForm and OrderForm.QualityDialog then
+                Skin.ProfessionsCustomerOrdersQualityDialog(OrderForm.QualityDialog)
+            end
+
             local FulfillmentForm = OrderDetails.FulfillmentForm
             if FulfillmentForm then
                 local NoteEditBox = FulfillmentForm.NoteEditBox
