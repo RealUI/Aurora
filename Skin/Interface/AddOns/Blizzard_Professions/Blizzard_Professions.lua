@@ -11,8 +11,7 @@ local Color, Util = Aurora.Color, Aurora.Util
 
 do --[[ AddOns\Blizzard_Professions ]]
     function Skin.ProfessionsFrameTabTemplate(Button)
-        Skin.PanelTabButtonTemplate(Button)
-        Button._auroraTabResize = true
+        Skin.TaintSafeTabSystemButtonTemplate(Button)
     end
 
     function Skin.NumericInputSpinnerTemplate(EditBox)
@@ -376,12 +375,11 @@ function private.AddOns.Blizzard_Professions()
     -- the shared ProfessionsFrameBase, and Camelot's replacement does not have
     -- one -- it uses a single ProfessionsOverviewTab instead. (Skinning that tab
     -- is new-surface work, not a port of this loop.)
+    -- B293: all three tabs are made in the frame's OnLoad and never again, so
+    -- no hook. The tab skin keeps its own record.
     if ProfessionsFrame.TabSystem then
-        for i = 1, 3 do
-            local tab = select(i, ProfessionsFrame.TabSystem:GetChildren())
-            if tab then
-                Skin.ProfessionsFrameTabTemplate(tab)
-            end
+        for _, tab in next, {ProfessionsFrame.TabSystem:GetChildren()} do
+            Skin.ProfessionsFrameTabTemplate(tab)
         end
     end
 
