@@ -19,8 +19,8 @@ local Config = private.Config
     Blizzard_PlayerSpells is declared secure or protected on either tree,
     so no button here is protected itself; each sits under a protected
     ancestor. So: the panel shape where the button is declared once and not
-    measured, flat where it is pooled, and Blizzard's own where Blizzard
-    draws its state with art (the tab strips).
+    measured, and flat where it is pooled. The tab strips are pooled and
+    take the panel all the same: B293 measured it on them.
 
     What this file keeps, here and not on Blizzard's frames (each was a
     field on the Blizzard object). Weak keys throughout. ]]
@@ -385,11 +385,9 @@ do  -- PlayerSpellsFrame.SpecFrame
             end
         end
     end
-    -- B261 (3.2.6.3): no caller since the tab strips stay Blizzard's (see
-    -- private.AddOns.Blizzard_PlayerSpells below); left for phase 6.
-    function Skin.PlayerSpellsFrameTabTemplate(Button)
-        Skin.PanelTabButtonTemplate(Button)
-        Button._auroraTabResize = true
+    -- The spell book's category tabs: text on retail, icons on WoW Forever.
+    function Skin.SpellBookCategoryTabTemplate(Button)
+        Skin.TaintSafeTabSystemButtonTemplate(Button)
     end
     function Skin.PlayerSpellsButtonTemplate(Button)
         Base.CropIcon(Button.Icon, Button)
@@ -404,7 +402,7 @@ do  -- PlayerSpellsFrame.SpecFrame
     -- tabTemplate KeyValue rather than declared in XML. It inherits
     -- TabSystemButtonTemplate, the same base PlayerSpellsFrame's own tabs use.
     function Skin.ClassTalentsFrameTabTemplate(Button)
-        Skin.PlayerSpellsFrameTabTemplate(Button)
+        Skin.TaintSafeTabSystemButtonTemplate(Button)
     end
 
     -- The "Active Specialization" block above the trees. Only the button needs
@@ -495,6 +493,18 @@ do  -- PlayerSpellsFrame.SpecFrame
     end
 end
 
+-- Runs the skin over the tabs a strip has now. By its children, not a fixed
+-- count: WoW Forever builds one category tab per skill line plus pet and
+-- transmog, so the number depends on the character.
+local function SkinTabStrip(TabSystem, skinTab)
+    if not TabSystem then return end
+    for _, tab in next, {TabSystem:GetChildren()} do
+        if tab:IsObjectType("Button") and tab.MiddleActive then
+            skinTab(tab)
+        end
+    end
+end
+
 function private.AddOns.Blizzard_PlayerSpells()
     local PlayerSpellsFrame = _G.PlayerSpellsFrame
 
@@ -514,14 +524,12 @@ function private.AddOns.Blizzard_PlayerSpells()
         PlayerSpellsFrame.PortraitContainer:Hide()
     end
 
-    --[[ B261 (3.2.6.3): the three frame tabs stay Blizzard's (shape c), as
-        do the spell book's category tabs and, on WoW Forever, the talent
-        tree tabs below. All three strips are TabSystemButtonTemplate tabs:
-        SetTabSelected shows the Active art on the open tab and disables it
-        (Blizzard_SharedXML/Shared/TabSystem/TabSystemTemplates.lua:41-55),
-        so engine-drawn state would show the open tab as a disabled one, and
-        UpdateTabWidth measures each tab. Listed under "Deliberately
-        unskinned" in docs/KnownIssues.md. ]]
+    --[[ B293: the frame tabs, added in the frame's own OnLoad, so all of them
+        are here by now. They were Blizzard's from the taint pass (B261) until
+        this skin: nothing of Aurora's may sit on a tab here or run when one
+        is picked. No hook on the tabs, the strip or the frame. WoW Forever
+        builds this strip and never shows it. ]]
+    SkinTabStrip(PlayerSpellsFrame.TabSystem, Skin.TaintSafeTabSystemButtonTemplate)
 
     --[[ B261 (3.2.6.3): the close button is PortraitFrameTemplate's
         $parentCloseButton, a UIPanelCloseButtonDefaultAnchors
@@ -769,20 +777,13 @@ function private.AddOns.Blizzard_PlayerSpells()
         arrow:SetPoint("CENTER")
     end
 
-    -- Its own tab strip, separate from PlayerSpellsFrame.TabSystem above.
-    --
-    -- Hooking AddTab alone was wrong: TabSystemOwnerTemplate adds the Primary
-    -- and Secondary tabs during the frame's own OnLoad, which is *before* this
-    -- skin runs, and hooksecurefunc only sees later calls -- so the tabs stayed
-    -- stock gold. Sweep what is already there, then hook for anything added
-    -- later. The mixin table is deliberately not hooked: Mixin() copies methods
-    -- at creation, so existing frames would never see it.
-    -- B261 (3.2.6.3): these tabs stay Blizzard's, as the frame tabs above;
-    -- the sweep and its AddTab hook are gone.
+    -- Its own tab strip, separate from PlayerSpellsFrame.TabSystem above, and
+    -- WoW Forever only: Primary and Secondary, both added in the frame's OnLoad.
+    SkinTabStrip(TalentsFrame.TabSystem, Skin.ClassTalentsFrameTabTemplate)
 
-    -- Tree headers come from treeHeaderPool. Same correction: RefreshTreeHeaders
-    -- has usually already run by the time the frame is visible, so sweep the
-    -- active pool first and hook for later refreshes.
+    -- Tree headers come from treeHeaderPool. RefreshTreeHeaders has usually
+    -- already run by the time the frame is visible, so sweep the active pool
+    -- first and hook for later refreshes.
     local function SkinTreeHeaders(self)
         if not self.treeHeaderPool then return end
         for header in self.treeHeaderPool:EnumerateActive() do
@@ -1027,19 +1028,13 @@ function private.AddOns.Blizzard_PlayerSpells()
         end
     end
 
-    -- Not a fixed 1..3: Camelot builds the category tabs from the character's
-    -- skill lines plus pet and transmog, so the count varies -- a mage shows
-    -- four, and the fourth was left unskinned. Walk the children instead, and
-    -- re-walk when the tab system adds more.
-    --
-    -- SpellBookCategoryTabTemplate inherits TabSystemButtonTemplate, not a
-    -- panel tab, and Init() puts it in square mode with an icon. Routing it
-    -- through Skin.PanelTabButtonTemplate skinned only the three-slice text
-    -- art, leaving the spellbook-Tab-Frame-C60 gold plate on top -- which is
-    -- what these tabs still showed. Same template on retail, same bug.
-    --
-    -- B261 (3.2.6.3): these tabs now stay Blizzard's, as the frame tabs
-    -- above; the sweep and its AddTab hook are gone.
+    -- B293: the category tabs. UpdateAllSpellData releases and builds them
+    -- again, and on WoW Forever a new skill line or a pet brings a tab that is
+    -- not skinned yet, so the timer after it, below, sweeps once more.
+    local function SkinCategoryTabs()
+        SkinTabStrip(SpellBookFrame.CategoryTabSystem, Skin.SpellBookCategoryTabTemplate)
+    end
+    SkinCategoryTabs()
 
     Skin.PlayerSpellsButtonTemplate(SpellBookFrame.AssistedCombatRotationSpellFrame.Button)
 
@@ -1054,7 +1049,10 @@ function private.AddOns.Blizzard_PlayerSpells()
         _G.C_Timer.After(0.05, function() SkinAllSpellBookItems() end)
     end)
     _G.hooksecurefunc(SpellBookFrame, "UpdateAllSpellData", function()
-        _G.C_Timer.After(0.1, function() SkinAllSpellBookItems() end)
+        _G.C_Timer.After(0.1, function()
+            SkinCategoryTabs()
+            SkinAllSpellBookItems()
+        end)
     end)
 
     -- Hide backgrounds initially
