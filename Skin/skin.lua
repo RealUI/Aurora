@@ -856,6 +856,73 @@ do -- StatusBar
             Hook_SetStatusBarColor(StatusBar, red, green, blue)
         end
     end
+
+    -- StatusBar -> the frame carrying its border and fill.
+    local barPanels = _G.setmetatable({}, {__mode = "k"})
+
+    --[[ Skin.TaintSafeFrameTypeStatusBar(_StatusBar, keepTexture_)
+    The look of `Skin.FrameTypeStatusBar` for a bar Blizzard updates on a
+    secure path or with secret values (B282, B266): no hook, no key and no
+    backdrop on the bar, so no Aurora code runs when Blizzard writes to it.
+
+    * The border and background are on a frame of Aurora's own, one frame
+      level below the bar.
+    * The fill is made plain once. Its colour is whatever Blizzard's
+      `SetStatusBarColor` gives it.
+    * The gradient is a black shade of Aurora's own laid over the fill, the
+      same 0.3 to 0.7 as the "gradientUp" texture.
+
+    A fill that Blizzard gives a new texture later loses the plain one. Pass
+    `keepTexture` for such a bar, so it looks the same before and after.
+
+    **Args:**
+    * `StatusBar`   - the bar to skin _(StatusBar)_
+    * `keepTexture` - _optional_ leave Blizzard's fill texture _(boolean)_
+
+    **Returns:**
+    * `panel` - the frame carrying the border and background _(Frame|nil)_
+    --]]
+    function Skin.TaintSafeFrameTypeStatusBar(StatusBar, keepTexture)
+        if StatusBar.IsForbidden and StatusBar:IsForbidden() then
+            return
+        end
+        if barPanels[StatusBar] then
+            return barPanels[StatusBar]
+        end
+
+        local panel = _G.CreateFrame("Frame", nil, StatusBar)
+        panel:SetAllPoints(StatusBar)
+        panel:SetFrameLevel(_G.math.max(StatusBar:GetFrameLevel() - 1, 0))
+        Base.SetBackdrop(panel, Color.button, Color.frame.a)
+        panel:SetBackdropOption(
+            "offsets",
+            {
+                left = -1,
+                right = -2,
+                top = -1,
+                bottom = -1
+            }
+        )
+        -- Above a skinned parent's own backdrop, which can be on this level
+        -- (see TaintSafeFrameTypeButton).
+        panel:SetBackdropLayer("BACKGROUND", -6)
+        barPanels[StatusBar] = panel
+
+        local fill = StatusBar:GetStatusBarTexture()
+        if fill then
+            if not keepTexture then
+                fill:SetTexture(private.textures.plain)
+            end
+
+            local layer, sublevel = fill:GetDrawLayer()
+            local shade = StatusBar:CreateTexture(nil, layer, nil, _G.math.min(sublevel + 1, 7))
+            shade:SetTexture(private.textures.plain)
+            shade:SetAllPoints(fill)
+            shade:SetGradient("VERTICAL", Color.Create(0, 0, 0, 0.7), Color.Create(0, 0, 0, 0.3))
+        end
+
+        return panel
+    end
 end
 
 do -- ScrollBar

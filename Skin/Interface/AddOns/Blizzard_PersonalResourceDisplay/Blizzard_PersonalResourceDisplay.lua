@@ -6,44 +6,14 @@ if private.shouldSkip() then return end
 
 --[[ Core ]]
 local Aurora = private.Aurora
-local Base, Hook, Skin = Aurora.Base, Aurora.Hook, Aurora.Skin
-local Util = Aurora.Util
-
--- Shared helper: skin a StatusBar and strip its parent border frame
-local function SkinBar(bar)
-    if not bar or (bar.IsForbidden and bar:IsForbidden()) then return end
-    if private.IsSkinned(bar) then return end
-
-    Skin.FrameTypeStatusBar(bar)
-    private.SetSkinned(bar, true)
-end
-
-do --[[ AddOns\Blizzard_PersonalResourceDisplay.lua ]]
-    Hook.PersonalResourceDisplayMixin = {}
-    function Hook.PersonalResourceDisplayMixin:SetupHealthBar()
-        -- Re-skin after Blizzard resets textures/colors in SetupHealthBar
-        local healthBar = self.HealthBarsContainer and self.HealthBarsContainer.healthBar
-        SkinBar(healthBar)
-    end
-
-    function Hook.PersonalResourceDisplayMixin:SetupPowerBar()
-        -- Re-skin after Blizzard resets textures/colors in SetupPowerBar
-        SkinBar(self.PowerBar)
-    end
-end
+local Base, Skin = Aurora.Base, Aurora.Skin
 
 --[[ AddOns\Blizzard_PersonalResourceDisplay.xml ]]
--- Static frame templates are skinned in the registration function below.
+-- B282: the display is an Edit Mode system, and its updates handle secret
+-- health and power values. Nothing here hooks it or writes a key on it; the
+-- bars are skinned once and Blizzard colours them from then on.
 
 function private.AddOns.Blizzard_PersonalResourceDisplay()
-    ------------------------------------------------
-    -- Hook mixin prototypes via Util.Mixin
-    ------------------------------------------------
-    Util.Mixin(_G.PersonalResourceDisplayMixin, Hook.PersonalResourceDisplayMixin)
-
-    ------------------------------------------------
-    -- Skin the PersonalResourceDisplayFrame
-    ------------------------------------------------
     local frame = _G.PersonalResourceDisplayFrame
     if not frame then return end
 
@@ -57,7 +27,9 @@ function private.AddOns.Blizzard_PersonalResourceDisplay()
         end
 
         -- Skin the health bar
-        SkinBar(healthContainer.healthBar)
+        if healthContainer.healthBar then
+            Skin.TaintSafeFrameTypeStatusBar(healthContainer.healthBar)
+        end
     end
 
     -- Skin PowerBar
@@ -68,7 +40,7 @@ function private.AddOns.Blizzard_PersonalResourceDisplay()
             Base.StripBlizzardTextures(powerBar.Border)
         end
 
-        SkinBar(powerBar)
+        Skin.TaintSafeFrameTypeStatusBar(powerBar)
     end
 
     -- Skin AlternatePowerBar if present
@@ -78,6 +50,7 @@ function private.AddOns.Blizzard_PersonalResourceDisplay()
             Base.StripBlizzardTextures(altBar.Border)
         end
 
-        SkinBar(altBar)
+        -- Its UpdateArt sets the fill's atlas again on every power update.
+        Skin.TaintSafeFrameTypeStatusBar(altBar, true)
     end
 end
