@@ -1,4 +1,26 @@
-﻿## [12.1.7.3] ##
+﻿## [12.1.7.4] ##
+### Added ###
+
+  * add: **the tabs of the talents and spell book window are skinned**: the three along the bottom, the spell book's categories, and Forever's talent trees and icon tabs. The open tab has a white label, an open icon tab an outline in the highlight colour [mainline/forever]
+  * add: `Skin.TaintSafeTabSystemButtonTemplate`, the taint-safe skin for tab-system tabs: no key, script or hook on a tab. `Skin.TabSystemButtonTemplate` now calls it [mists/forever/mainline]
+  * add: `Skin.TaintSafeFrameTypeStatusBar`, the look of `Skin.FrameTypeStatusBar` for a bar Blizzard updates on a secure path or with secret values: no hook, no key and no backdrop on the bar [all]
+
+### Fixed ###
+
+  * fix: **the customer crafting order window is skinned in full**: the window, Browse, My Orders, the order form, the quality dialog and the current listings; the crafting window's quality dialog and amount box too [mainline/forever]
+  * fix: the professions book skin no longer moves the protected spell buttons, which blocked opening a profession from an action button in combat [mainline]
+  * fix: addon pages show over the spell book again, such as What's Training? (#181). Aurora's background is on a frame of its own and Blizzard's border keeps its frame level [mainline/forever]
+  * fix: the house editor's storage panel and side panels use the normal window opacity [mainline]
+  * fix: the Personal Resource Display's bars and the vehicle bar's health and power bars are skinned without hooks, so no Aurora code runs inside Blizzard's updates of them [mainline/forever]
+
+### Changed ###
+
+  * chg: the tabs of the friends window use the same flat tab skin [mainline/forever]
+  * chg: the tabs of the bank, transmog, the house editor's storage, the housing dashboard and the whole professions window, specializations and order types included, use the same flat tab skin [mainline]
+  * chg: code that never ran is gone: the classic branches of Mainline-only skins, skins without a caller, and theme.lua's unused alpha callback, frame-alpha API, skin module system and performance monitor [all]
+
+
+## [12.1.7.3] ##
 ### Fixed ###
 
   * fix: **the loot window and the bags keep Aurora's border on retail and Forever**, where `NineSliceUtil.UpdateCornerCropping` puts Blizzard's bottom corner art back on every resize. One shared post-hook on that function restores the two corners of any panel Aurora skinned; the Crafting Results window's own `Resize` hook is gone [mainline/forever]
@@ -1229,7 +1251,8 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 
 ## Detailed Changes ##
-[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.3...develop
+[Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.4...develop
+[12.1.7.4]: https://github.com/RealUI/Aurora/compare/12.1.7.3...12.1.7.4
 [12.1.7.3]: https://github.com/RealUI/Aurora/compare/12.1.7.2...12.1.7.3
 [12.1.7.2]: https://github.com/RealUI/Aurora/compare/12.1.7.1...12.1.7.2
 [12.1.7.1]: https://github.com/RealUI/Aurora/compare/12.1.7.0...12.1.7.1
