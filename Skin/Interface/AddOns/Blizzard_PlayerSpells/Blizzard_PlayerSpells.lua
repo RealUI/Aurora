@@ -38,6 +38,11 @@ local textColorHooked = _G.setmetatable({}, {__mode = "k"})
 -- is the header's own regions).
 local skinnedHeaders = _G.setmetatable({}, {__mode = "k"})
 
+local NINESLICE_PIECES = {
+    "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+    "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+}
+
 local function IsConfigEnabled(optionKey)
     local auroraConfig = _G.AuroraConfig or Config and Config.defaults
     return auroraConfig == nil or auroraConfig[optionKey] ~= false
@@ -508,15 +513,27 @@ end
 function private.AddOns.Blizzard_PlayerSpells()
     local PlayerSpellsFrame = _G.PlayerSpellsFrame
 
-    -- Skin the main frame - this provides the Aurora background
-    Skin.NineSlicePanelTemplate(PlayerSpellsFrame.NineSlice)
-    PlayerSpellsFrame.NineSlice:SetFrameLevel(1)
+    --[[ B412 (Aurora#181): border and fill are on a frame of Aurora's own,
+        under the window's content. They were on PlayerSpellsFrame.NineSlice,
+        lowered from Blizzard's 5500 (SetFrameLevelsFromBaseLevel(5000),
+        Blizzard_PlayerSpellsFrame.lua OnLoad) to 1 so the fill did not cover
+        the content. Addons read that level to place a page over the spell
+        book: What's Training? puts its page 10 below it, and it ended up
+        under the window. The NineSlice keeps Blizzard's level now, nothing
+        is written on it, and its art is faded by piece (nothing here runs
+        ApplyLayout again, and that would not reset the alpha). ]]
+    do
+        local background = _G.CreateFrame("Frame", nil, PlayerSpellsFrame)
+        background:SetAllPoints(PlayerSpellsFrame)
+        background:SetFrameLevel(1)
+        Skin.FrameTypeFrame(background)
 
-    -- Give the outer frame a dark-grey background (not pure black)
-    if PlayerSpellsFrame.NineSlice.Bg then
-        PlayerSpellsFrame.NineSlice.Bg:SetColorTexture(Color.panelBg:GetRGB())
-        PlayerSpellsFrame.NineSlice.Bg:SetAllPoints(PlayerSpellsFrame.NineSlice)
-        PlayerSpellsFrame.NineSlice.Bg:Show()
+        for _, name in next, NINESLICE_PIECES do
+            local piece = PlayerSpellsFrame.NineSlice[name]
+            if piece then
+                piece:SetAlpha(0)
+            end
+        end
     end
 
     -- Hide portrait but keep the frame background
