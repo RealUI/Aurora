@@ -169,13 +169,17 @@ function private.AddOns.Blizzard_OverrideActionBar()
         end
     end
 
+    -- B266: Setup updates these two (CalcSize) and then sets attributes on
+    -- the bar and shows its spell buttons in the same execution, and their
+    -- values can be secret. No hook of Aurora's on them.
     local healthBar = OverrideActionBar.healthBar
-    Skin.FrameTypeStatusBar(healthBar)
+    Skin.TaintSafeFrameTypeStatusBar(healthBar)
     healthBar.HealthBarBG:Hide()
     healthBar.HealthBarOverlay:Hide()
 
     local powerBar = OverrideActionBar.powerBar
-    Skin.FrameTypeStatusBar(powerBar)
+    -- UnitFrameManaBar_UpdateTypeOld sets its fill texture on every update.
+    Skin.TaintSafeFrameTypeStatusBar(powerBar, true)
     powerBar.PowerBarBG:Hide()
     powerBar.PowerBarOverlay:Hide()
 
