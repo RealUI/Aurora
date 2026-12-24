@@ -7,19 +7,11 @@ if private.shouldSkip() then return end
 --[[ Core ]]
 local Aurora = private.Aurora
 local Base = Aurora.Base
-local Hook, Skin = Aurora.Hook, Aurora.Skin
+local Skin = Aurora.Skin
 local Color, Util = Aurora.Color, Aurora.Util
 
 local NUM_SLOTS_PER_GUILDBANK_GROUP = 14;
 local NUM_GUILDBANK_COLUMNS = 7;
-
-do --[[ AddOns\Blizzard_GuildBankUI.lua ]]
-    Hook.GuildBankPopupFrameMixin = {}
-    function Hook.GuildBankPopupFrameMixin:OnShow()
-        --_G.GuildBankPopupButton1:SetPoint("TOPLEFT", 25, -30)
-        _G.GuildBankPopupButton1:SetPoint("TOPLEFT", _G.GuildBankPopupFrame.ScrollFrame, 0, -1)
-    end
-end
 
 do --[[ AddOns\Blizzard_GuildBankUI.xml ]]
     function Skin.GuildBankItemButtonTemplate(ItemButton)
@@ -187,7 +179,6 @@ function private.AddOns.Blizzard_GuildBankUI()
     -------------------------
     local GuildBankPopupFrame = _G.GuildBankPopupFrame
     Skin.IconSelectorPopupFrameTemplate(GuildBankPopupFrame)
-    GuildBankPopupFrame:HookScript("OnShow", Hook.GuildBankPopupFrameMixin.OnShow)
 
     ------------------------
     -- GuildItemSearchBox --
