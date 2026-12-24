@@ -75,6 +75,34 @@ do --[[ AddOns\Blizzard_PVPUI.xml ]]
         Frame.Ring:Hide()
         Base.CropCircularIcon(Frame.Icon, Frame)
     end
+    -- 12.2.0 replaced the season reward with the season journey (B427).
+    function Skin.PVPSeasonJourneyRewardIconTemplate(Button)
+        Button.IconBorder:Hide()
+        Base.CropIcon(Button.Icon, Button)
+    end
+    function Skin.PVPSeasonJourneyDisplayTemplate(Frame)
+        Skin.UIPanelButtonTemplate(Frame.ViewJourneyButton)
+
+        local ProgressBar = Frame.ProgressBar
+        ProgressBar.BGLeft:Hide()
+        ProgressBar.BGRight:Hide()
+        ProgressBar.BGCenter:Hide()
+        ProgressBar.BorderLeft:Hide()
+        ProgressBar.BorderRight:Hide()
+        ProgressBar.BorderCenter:Hide()
+        -- keepTexture: the blue is in Blizzard's fill art, not in a bar colour
+        Skin.TaintSafeFrameTypeStatusBar(ProgressBar, true)
+
+        -- The reward icons are pooled and made when the display is filled.
+        _G.hooksecurefunc(Frame.RewardDisplay, "LayoutRewardIcons", function(_, rewardIcons)
+            for _, rewardIcon in ipairs(rewardIcons) do
+                if not private.IsSkinned(rewardIcon) then
+                    Skin.PVPSeasonJourneyRewardIconTemplate(rewardIcon)
+                    private.SetSkinned(rewardIcon, true)
+                end
+            end
+        end)
+    end
     function Skin.PVPSeasonChangesNoticeTemplate(Frame)
         Frame.BottomLeftCorner:Hide()
         Frame.BottomRightCorner:Hide()
@@ -337,15 +365,31 @@ function private.AddOns.Blizzard_PVPUI()
     NextRewardLevel.RingBorder:Hide()
 
 
+    -- B427: up to 12.1.7 the rated panel has a season reward, from 12.2.0 three
+    -- panels have the season journey.
     local RatedPanel = HonorInset.RatedPanel
-    Skin.SeasonRewardFrameTemplate(RatedPanel.SeasonRewardFrame)
+    if RatedPanel.SeasonRewardFrame then
+        Skin.SeasonRewardFrameTemplate(RatedPanel.SeasonRewardFrame)
+    end
+    for _, panel in next, {CasualPanel, RatedPanel, HonorInset.TrainingGroundsPanel} do
+        if panel.SeasonJourneyDisplay then
+            Skin.PVPSeasonJourneyDisplayTemplate(panel.SeasonJourneyDisplay)
+        end
+    end
 
     local NewSeasonPopup = PVPQueueFrame.NewSeasonPopup
     Skin.PVPSeasonChangesNoticeTemplate(NewSeasonPopup)
     NewSeasonPopup:SetPoint("TOPLEFT", ConquestFrame, 4, -3)
     NewSeasonPopup:SetPoint("BOTTOMRIGHT", 0, 0)
-    NewSeasonPopup.SeasonRewardText:SetTextColor(Color.grayLight:GetRGB())
-    Skin.SeasonRewardFrameTemplate(NewSeasonPopup.SeasonRewardFrame)
+    if NewSeasonPopup.SeasonRewardFrame then
+        NewSeasonPopup.SeasonRewardText:SetTextColor(Color.grayLight:GetRGB())
+        Skin.SeasonRewardFrameTemplate(NewSeasonPopup.SeasonRewardFrame)
+    end
+    if NewSeasonPopup.SeasonJourneyFirstReward then
+        NewSeasonPopup.SeasonJourneyDescription:SetTextColor(Color.grayLight:GetRGB())
+        NewSeasonPopup.SeasonJourneyRewardLabel:SetTextColor(Color.grayLight:GetRGB())
+        Skin.PVPSeasonJourneyRewardIconTemplate(NewSeasonPopup.SeasonJourneyFirstReward)
+    end
 
     --------------------------
     -- TrainingGroundsFrame --
