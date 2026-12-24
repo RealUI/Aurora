@@ -7,7 +7,7 @@ if private.shouldSkip() then return end
 --[[ Core ]]
 local Aurora = private.Aurora
 local Base = Aurora.Base
-local Skin = Aurora.Skin
+local Hook, Skin = Aurora.Hook, Aurora.Skin
 local Color = Aurora.Color
 
 -- Camelot's bank is retail-derived, not vanilla-derived, which the frame-name
@@ -27,6 +27,11 @@ local Color = Aurora.Color
 --     inherits LargeSideTabButtonTemplate -- the same base as the character
 --     panel's mode tabs, so it takes the shared side-tab skin.
 --   * its own BagCost / BagText / MoneyDisplay / PurchaseButton on the frame.
+--
+-- 1.60.2 (B422) replaces the page tabs and the fixed slots with one paged grid,
+-- BankPanel.PaginatedContainerGrid: item slots, bag slots and page buttons. The
+-- search box and the purchase button move to BankPanel, and its NineSlice is
+-- gone. Both layouts are handled here, each part only where it exists.
 
 function private.FrameXML.BankFrame()
     if private.disabled.banks then return end
@@ -37,8 +42,9 @@ function private.FrameXML.BankFrame()
     Skin.PortraitFrameTemplate(BankFrame)
     if BankFrame.Background then BankFrame.Background:Hide() end
 
-    if BankFrame.BankItemSearchBox then
-        Skin.BagSearchBoxTemplate(BankFrame.BankItemSearchBox)
+    local SearchBox = BankFrame.BankItemSearchBox or (BankFrame.BankPanel and BankFrame.BankPanel.BankItemSearchBox)
+    if SearchBox then
+        Skin.BagSearchBoxTemplate(SearchBox)
     end
 
     -- Guarded, unlike the Mainline skin: Camelot has no TabSystem.
@@ -60,7 +66,9 @@ function private.FrameXML.BankFrame()
         BankPanel.NineSlice:SetAlpha(0)
     end
 
-    do
+    -- 1.60.2: the panel is as large as the window and has no inset, so the
+    -- window's own background is enough.
+    if not BankPanel.PaginatedContainerGrid then
         local bg = BankPanel:CreateTexture(nil, "BACKGROUND", nil, -8)
         bg:SetColorTexture(Color.panelBg:GetRGBA())
         local anchor = BankPanel.NineSlice or BankPanel
@@ -71,6 +79,14 @@ function private.FrameXML.BankFrame()
 
     if BankPanel.EdgeShadows then
         BankPanel.EdgeShadows:DisableDrawLayer("BORDER")
+    end
+
+    if BankPanel.TopBackgroundStripHost then
+        BankPanel.TopBackgroundStripHost:SetAlpha(0)
+    end
+
+    if BankPanel.PurchaseButton then
+        Skin.UIPanelButtonTemplate(BankPanel.PurchaseButton)
     end
 
     if BankPanel.AutoSortButton then
@@ -143,6 +159,40 @@ function private.FrameXML.BankFrame()
         -- BankPageTabTemplate adds only KeyValues over LargeSideTabButtonTemplate,
         -- so the shared side-tab skin covers it -- icon cropping included.
         Skin.LargeSideTabButtonTemplate(tab)
+    end
+
+    local Grid = BankPanel.PaginatedContainerGrid
+    if Grid then
+        -- The slots come from pools and are filled before they reach this, so
+        -- a new one gets its quality border here; later changes come through
+        -- the item button hooks.
+        local function SkinGridButton(btn)
+            if private.IsSkinned(btn) then return end
+
+            local normal = btn:GetNormalTexture()
+            if normal then
+                normal:SetAlpha(0) -- Blizzard sets its atlas again on every refresh
+            end
+            SkinBankItemButton(btn)
+
+            local info = btn.itemInfo
+            Hook.SetItemButtonQuality(btn, info and info.quality, info and info.itemID)
+        end
+        local function SkinGrid(self)
+            for btn in self:EnumerateValidEntries() do
+                SkinGridButton(btn)
+            end
+            for btn in self:EnumerateValidHeaders() do
+                SkinGridButton(btn)
+            end
+        end
+
+        -- Called after every page change and every rebuild of the grid
+        _G.hooksecurefunc(Grid, "LayoutBagEndDividers", SkinGrid)
+        SkinGrid(Grid)
+
+        Skin.TaintSafeNavButton(Grid.PagingControls.PrevPageButton, "arrowLeft")
+        Skin.TaintSafeNavButton(Grid.PagingControls.NextPageButton, "arrowRight")
     end
 
     BankPanel:HookScript("OnShow", function(self)
