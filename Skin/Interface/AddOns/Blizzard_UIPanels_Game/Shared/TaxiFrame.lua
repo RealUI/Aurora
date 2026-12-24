@@ -27,10 +27,11 @@ function private.FrameXML.TaxiFrame()
     if TaxiFrame.NineSlice then
         Util.HideFrameTextures(TaxiFrame.NineSlice)
     end
-    -- the flight map is rendered INTO InsetBg (SetTaxiMap(self.InsetBg)) —
-    -- it must survive the sweep
-    if TaxiFrame.InsetBg then
-        TaxiFrame.InsetBg:SetAlpha(1)
+    -- the flight map is rendered INTO a texture of the frame (SetTaxiMap) — it
+    -- must survive the sweep. B420: MapTexture since Forever 1.60.2, InsetBg before
+    local map = TaxiFrame.MapTexture or TaxiFrame.InsetBg
+    if map then
+        map:SetAlpha(1)
     end
     if TaxiFrame.TopTileStreaks then
         TaxiFrame.TopTileStreaks:SetTexture("")
