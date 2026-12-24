@@ -225,36 +225,38 @@ function private.FrameXML.FriendsFrame()
     Skin.UIPanelInfoButton(BNetFrame.UnavailableInfoButton)
 
     local BroadcastFrame = BNetFrame.BroadcastFrame
-    BroadcastFrame:SetPoint("TOPLEFT", -55, -24)
+    if BroadcastFrame then -- B415: gone in 12.2.0
+        BroadcastFrame:SetPoint("TOPLEFT", -55, -24)
 
-    -- Util.Mixin(BroadcastFrame, Hook.FriendsBroadcastFrameMixin)
-    Skin.DialogBorderOpaqueTemplate(BroadcastFrame.Border)
+        -- Util.Mixin(BroadcastFrame, Hook.FriendsBroadcastFrameMixin)
+        Skin.DialogBorderOpaqueTemplate(BroadcastFrame.Border)
 
-    local EditBox = BroadcastFrame.EditBox
-    Base.CreateBackdrop(EditBox, private.backdrop, {
-        tl = EditBox.TopLeftBorder,
-        tr = EditBox.TopRightBorder,
-        t = EditBox.TopBorder,
+        local EditBox = BroadcastFrame.EditBox
+        Base.CreateBackdrop(EditBox, private.backdrop, {
+            tl = EditBox.TopLeftBorder,
+            tr = EditBox.TopRightBorder,
+            t = EditBox.TopBorder,
 
-        bl = EditBox.BottomLeftBorder,
-        br = EditBox.BottomRightBorder,
-        b = EditBox.BottomBorder,
+            bl = EditBox.BottomLeftBorder,
+            br = EditBox.BottomRightBorder,
+            b = EditBox.BottomBorder,
 
-        l = EditBox.LeftBorder,
-        r = EditBox.RightBorder,
+            l = EditBox.LeftBorder,
+            r = EditBox.RightBorder,
 
-        bg = EditBox.MiddleBorder
-    })
-    Skin.FrameTypeEditBox(EditBox)
-    EditBox:SetBackdropOption("offsets", {
-        left = -7,
-        right = -5,
-        top = 0,
-        bottom = 0,
-    })
+            bg = EditBox.MiddleBorder
+        })
+        Skin.FrameTypeEditBox(EditBox)
+        EditBox:SetBackdropOption("offsets", {
+            left = -7,
+            right = -5,
+            top = 0,
+            bottom = 0,
+        })
 
-    Skin.FriendsFrameButtonTemplate(BroadcastFrame.UpdateButton)
-    Skin.FriendsFrameButtonTemplate(BroadcastFrame.CancelButton)
+        Skin.FriendsFrameButtonTemplate(BroadcastFrame.UpdateButton)
+        Skin.FriendsFrameButtonTemplate(BroadcastFrame.CancelButton)
+    end
 
     Skin.DialogBorderTemplate(BNetFrame.UnavailableInfoFrame)
     local _, blizzIcon = select(11, BNetFrame.UnavailableInfoFrame:GetRegions())

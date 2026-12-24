@@ -257,9 +257,13 @@ function private.OnLoad()
         local titleText = FriendsFrame.TitleText or FriendsFrame:GetTitleText()
 
         local BNetFrame = _G.FriendsFrameBattlenetFrame
+        -- B415: 12.2.0 has no broadcast message, so there is no edit box to
+        -- put in the BattleTag's place and Blizzard's own layout stays.
+        local BroadcastFrame = BNetFrame.BroadcastFrame
+        if not BroadcastFrame then return end
+
         BNetFrame.Tag:SetParent(FriendsFrame)
         BNetFrame.Tag:SetAllPoints(titleText)
-        local BroadcastFrame = BNetFrame.BroadcastFrame
         local EditBox = BroadcastFrame.EditBox
         EditBox:SetParent(FriendsFrame)
         EditBox:ClearAllPoints()
