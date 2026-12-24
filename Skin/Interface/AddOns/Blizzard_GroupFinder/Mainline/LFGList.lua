@@ -418,7 +418,10 @@ function private.FrameXML.LFGList()
     -- Skin.LFGListRequirementTemplate(EntryCreation.PvpItemLevel)
     -- Skin.LFGListRequirementTemplate(EntryCreation.PVPRating)
     -- Skin.LFGListRequirementTemplate(EntryCreation.MythicPlusRating)
-    -- Skin.LFGListRequirementTemplate(EntryCreation.VoiceChat)
+    -- Only the dropdown: the check button beside it stays Blizzard's, like the others here
+    if EntryCreation.VoiceChat.Dropdown then -- a text box on Forever
+        Skin.DropdownButton(EntryCreation.VoiceChat.Dropdown)
+    end
     -- Skin.LFGListOptionCheckButtonTemplate(EntryCreation.CrossFactionGroup)
     -- Skin.LFGListOptionCheckButtonTemplate(EntryCreation.PrivateGroup)
     -- Skin.LFGListMagicButtonTemplate(EntryCreation.ListGroupButton)
