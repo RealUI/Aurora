@@ -117,15 +117,25 @@ function private.AddOns.Blizzard_GuildBankUI()
         GuildBankFrame.WithdrawButton,
     })
 
-    for i = 1, 4 do
-        Skin.GuildBankFrameTabTemplate(GuildBankFrame.Tabs[i])
+    -- B421: Forever 1.60.2 and retail 12.2 have a dropdown in place of the four
+    -- bottom tabs, the bank tabs along the top and the pages lower down. There
+    -- Blizzard's own anchors stay; ours fit the older window only.
+    local tabDropdown = GuildBankFrame.tabDropdown
+    if tabDropdown then
+        Skin.DropdownButton(tabDropdown)
+    else
+        for i = 1, 4 do
+            Skin.GuildBankFrameTabTemplate(GuildBankFrame.Tabs[i])
+        end
+        Util.PositionRelative("TOPLEFT", bg, "BOTTOMLEFT", 20, -1, 1, "Right", GuildBankFrame.Tabs)
     end
-    Util.PositionRelative("TOPLEFT", bg, "BOTTOMLEFT", 20, -1, 1, "Right", GuildBankFrame.Tabs)
 
     for i = 1, 8 do
         Skin.GuildBankTabTemplate(GuildBankFrame.BankTabs[i])
     end
-    Util.PositionRelative("TOPLEFT", bg, "TOPRIGHT", 0, -33, -9, "Down", GuildBankFrame.BankTabs)
+    if not tabDropdown then
+        Util.PositionRelative("TOPLEFT", bg, "TOPRIGHT", 0, -33, -9, "Down", GuildBankFrame.BankTabs)
+    end
 
     -------------
     -- BuyInfo --
@@ -139,8 +149,10 @@ function private.AddOns.Blizzard_GuildBankUI()
     ---------
     local Log = GuildBankFrame.Log
     Base.SetBackdrop(Log.MessageFrame, Color.gray, 0.5)
-    Log.MessageFrame:SetPoint("TOPLEFT", bg, 25, -42)
-    Log.MessageFrame:SetPoint("BOTTOMRIGHT", bg, -21, 65)
+    if not tabDropdown then
+        Log.MessageFrame:SetPoint("TOPLEFT", bg, 25, -42)
+        Log.MessageFrame:SetPoint("BOTTOMRIGHT", bg, -21, 65)
+    end
     Log.MessageFrame:SetBackdropOption("offsets", {
         left = -5,
         right = -5,
@@ -159,8 +171,10 @@ function private.AddOns.Blizzard_GuildBankUI()
 
     Skin.ScrollFrameTemplate(Info.ScrollFrame)
     Base.SetBackdrop(Info.ScrollFrame, Color.gray, 0.5)
-    Info.ScrollFrame:SetPoint("TOPLEFT", bg, 25, -42)
-    Info.ScrollFrame:SetPoint("BOTTOMRIGHT", bg, -40, 65)
+    if not tabDropdown then
+        Info.ScrollFrame:SetPoint("TOPLEFT", bg, 25, -42)
+        Info.ScrollFrame:SetPoint("BOTTOMRIGHT", bg, -40, 65)
+    end
     Info.ScrollFrame:SetBackdropOption("offsets", {
         left = -5,
         right = -24,
@@ -179,5 +193,7 @@ function private.AddOns.Blizzard_GuildBankUI()
     -- GuildItemSearchBox --
     ------------------------
     Skin.BagSearchBoxTemplate(_G.GuildItemSearchBox)
-    _G.GuildItemSearchBox:SetPoint("TOPRIGHT", bg, -30, -9)
+    if not tabDropdown then
+        _G.GuildItemSearchBox:SetPoint("TOPRIGHT", bg, -30, -9)
+    end
 end
