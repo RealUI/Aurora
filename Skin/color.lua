@@ -558,7 +558,9 @@ here so Color.SetMode can re-apply their colors when the mode changes.
 local paletteElements = {}
 local paletteTextures = {}
 
-function Color.RegisterPaletteElement(frame, colorToken, alpha)
+-- `withBorder`: the border follows the mode too, for a caller that colored it
+-- from the same token (other addons use this instead of a field on the frame).
+function Color.RegisterPaletteElement(frame, colorToken, alpha, withBorder)
     if not frame then return end
     if frame._auroraPaletteOptOut then return end
     local key = frame
@@ -575,6 +577,7 @@ function Color.RegisterPaletteElement(frame, colorToken, alpha)
         frame = frame,
         colorToken = colorToken,
         alpha = alpha,
+        withBorder = withBorder,
     }
 end
 
@@ -601,7 +604,7 @@ function Color.ApplyPaletteToAll()
             local backdropColor = Color.Lightness(color, -0.3)
             local ok, err = _G.pcall(function()
                 frame:SetBackdropColor(backdropColor.r, backdropColor.g, backdropColor.b, a)
-                if frame._auroraPaletteBorderDefault then
+                if data.withBorder or frame._auroraPaletteBorderDefault then
                     frame:SetBackdropBorderColor(color.r, color.g, color.b, 1)
                 end
             end)
