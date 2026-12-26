@@ -131,4 +131,11 @@ function private.AddOns.Blizzard_ChallengesUI()
     local bg, inset = ChallengesFrame:GetRegions()
     bg:Hide()
     inset:Hide()
+
+    -- The season's rating rewards: a round icon with a tooltip, made square
+    local SeasonalRewardsFrame = ChallengesFrame.SeasonalRewardsFrame
+    if SeasonalRewardsFrame then -- 12.2.0
+        SeasonalRewardsFrame.Border:SetAlpha(0)
+        Base.CropIcon(SeasonalRewardsFrame.Icon, SeasonalRewardsFrame)
+    end
 end
