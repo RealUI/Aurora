@@ -129,6 +129,13 @@ do --[[ AddOns\Blizzard_AuctionHouseUI.xml ]]
             Frame.NineSlice.Center = Frame.Background
             Skin.NineSlicePanelTemplate(Frame.NineSlice)
         end
+        -- 12.2.0 and WoW Forever 1.60.2: a strip behind the search bar and
+        -- the sell frames' title, shown with a gamepad only
+        function Skin.AuctionHouseGamepadInsetTemplate(Frame)
+            if Frame then
+                Skin.AuctionHouseBackgroundTemplate(Frame)
+            end
+        end
         function Skin.AuctionHouseItemDisplayBaseTemplate(Button)
             Skin.AuctionHouseBackgroundTemplate(Button)
         end
@@ -233,6 +240,7 @@ do --[[ AddOns\Blizzard_AuctionHouseUI.xml ]]
             Skin.AuctionHouseSearchBoxTemplate(Frame.SearchBox)
             Skin.AuctionHouseSearchButtonTemplate(Frame.SearchButton)
             Skin.AuctionHouseFilterButtonTemplate(Frame.FilterButton)
+            Skin.AuctionHouseGamepadInsetTemplate(Frame.GamepadInset)
         end
     end
     do --[[ Blizzard_AuctionHouseBrowseResultsFrame ]]
@@ -306,6 +314,7 @@ do --[[ AddOns\Blizzard_AuctionHouseUI.xml ]]
             Skin.AuctionHouseAlignedDurationDropDownTemplate(Frame.Duration)
             Skin.AuctionHouseAlignedPriceDisplayTemplate(Frame.Deposit)
             Skin.UIPanelButtonTemplate(Frame.PostButton)
+            Skin.AuctionHouseGamepadInsetTemplate(Frame.GamepadInset)
         end
     end
     do --[[ Blizzard_AuctionHouseCommoditiesSellFrame ]]
@@ -417,6 +426,7 @@ do --[[ AddOns\Blizzard_AuctionHouseUI.xml ]]
             Skin.AuctionHouseBackgroundTemplate(Frame.DummyItemList)
             Skin.DummyAuctionHouseScrollBarTemplate(Frame.DummyItemList.DummyScrollBar)
             Skin.RefreshButtonTemplate(Frame.DummyRefreshButton)
+            Skin.AuctionHouseGamepadInsetTemplate(Frame.GamepadInset)
         end
     end
     do --[[ Blizzard_AuctionHouseBuyDialog ]]
@@ -545,6 +555,9 @@ function private.AddOns.Blizzard_AuctionHouseUI()
     Skin.AuctionHouseFrameDisplayModeTabTemplate(AuctionHouseFrame.BuyTab)
     Skin.AuctionHouseFrameDisplayModeTabTemplate(AuctionHouseFrame.SellTab)
     Skin.AuctionHouseFrameDisplayModeTabTemplate(AuctionHouseFrame.AuctionsTab)
+    if AuctionHouseFrame.BidsTab then -- gamepad only; 12.2.0, Forever 1.60.2
+        Skin.AuctionHouseFrameDisplayModeTabTemplate(AuctionHouseFrame.BidsTab)
+    end
     Util.PositionRelative("TOPLEFT", AuctionHouseFrame, "BOTTOMLEFT", 20, -1, 1, "Right", AuctionHouseFrame.Tabs)
 
     ---------------------
@@ -581,4 +594,13 @@ function private.AddOns.Blizzard_AuctionHouseUI()
     -- Dialogs --
     -------------
     Skin.AuctionHouseBuyDialogTemplate(AuctionHouseFrame.BuyDialog)
+
+    -- The bag item picker of the sell tab, opened with a gamepad only. The
+    -- item buttons and the page arrows stay Blizzard's.
+    local ItemPicker = AuctionHouseFrame.ItemPicker
+    if ItemPicker then -- 12.2.0, Forever 1.60.2
+        Skin.FlatPanelBackgroundTemplate(ItemPicker)
+        Skin.InsetFrameTemplate3(ItemPicker)
+        Skin.FrameTypeFrame(ItemPicker)
+    end
 end
