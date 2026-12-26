@@ -56,6 +56,7 @@ function private.AddOns.Blizzard_HousingHouseSettings()
     Skin.UIPanelButtonTemplate(Frame.AbandonHouseButton)
     if Frame.VisitCodeButton then -- 12.2.0
         Skin.UIPanelButtonTemplate(Frame.VisitCodeButton)
+        Skin.HousingBlueprintShareCodeBox(Frame.VisitCodeEditBoxContainer.VisitCodeBox)
         Skin.SquareIconButtonTemplate(Frame.VisitCodeEditBoxContainer.ClipboardButton)
         Skin.SquareIconButtonTemplate(Frame.VisitCodeEditBoxContainer.RefreshButton)
     end
