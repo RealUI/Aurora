@@ -24,6 +24,9 @@ do --[[ AddOns\Blizzard_HousingCornerstone\Blizzard_HousingCornerstone.xml ]]
         if Frame.GearDropdown then
             Skin.DropdownButton(Frame.GearDropdown)
         end
+        if Frame.ViewGuestbookButton then -- 12.2.0
+            Skin.UIPanelButtonTemplate(Frame.ViewGuestbookButton)
+        end
     end
 
     function Skin.HousingCornerstoneVisitorTemplate(Frame)
