@@ -1,4 +1,20 @@
-﻿## [12.1.7.4] ##
+﻿## [12.1.7.5] ##
+### Added ###
+
+  * add: **skins for the new windows of retail 12.2.0**, loaded only where the window exists: the training room, through the taint-safe helpers only; the house guestbook, whose paper page stays Blizzard's; the housing dashboard's Overview and Showcase tabs with their visit code and showcase windows; the bar shown while you visit a showcase house; View Guestbook at the cornerstone; and the seasonal rewards icon of the Mythic+ window [mainline]
+  * add: the auction house's gamepad parts of retail 12.2.0 and WoW Forever 1.60.2 are skinned: the Bids tab, the item picker and the strips behind the search bar and the sell frames' title [mainline/forever]
+  * add: `Color.RegisterPaletteElement` takes a fourth argument, `withBorder`: the frame's border follows the color mode too. Other addons use it instead of a field on the frame [shared]
+
+### Fixed ###
+
+  * fix: **the guild bank's icon picker no longer errors when it opens.** Aurora moved a button that is gone since the picker became Blizzard's shared one [mainline/forever]
+  * fix: the voice chat dropdown is skinned when you list a premade group [mainline]
+  * fix: **ready for retail 12.2.0:** the friends, PvP and house settings skins no longer stop at frames that patch removes. The season journey that replaces the PvP season reward, the four access dropdowns of the house settings and the visit code controls are skinned [mainline]
+  * fix: the guild bank of retail 12.2.0 and WoW Forever 1.60.2 is skinned without an error: its dropdown in place of the four bottom tabs, and its bank tabs along the top, where Blizzard puts them [mainline/forever]
+  * fix: **ready for WoW Forever 1.60.2:** the flight map shows its map, and the new bank window's item and bag slots, page buttons, search box and purchase button are skinned [forever]
+
+
+## [12.1.7.4] ##
 ### Added ###
 
   * add: **the tabs of the talents and spell book window are skinned**: the three along the bottom, the spell book's categories, and Forever's talent trees and icon tabs. The open tab has a white label, an open icon tab an outline in the highlight colour [mainline/forever]
@@ -1252,6 +1268,7 @@ A hotfix for how 12.1.0.11 was published. The addon files are unchanged.
 
 ## Detailed Changes ##
 [Unreleased]: https://github.com/RealUI/Aurora/compare/12.1.7.4...develop
+[12.1.7.5]: https://github.com/RealUI/Aurora/compare/12.1.7.4...12.1.7.5
 [12.1.7.4]: https://github.com/RealUI/Aurora/compare/12.1.7.3...12.1.7.4
 [12.1.7.3]: https://github.com/RealUI/Aurora/compare/12.1.7.2...12.1.7.3
 [12.1.7.2]: https://github.com/RealUI/Aurora/compare/12.1.7.1...12.1.7.2
