@@ -21,6 +21,8 @@ One package and one TOC, `Aurora.toc`, cover five clients. Each client loads onl
 
 Retail is the main development target.
 
+Since 12.1.7.5 Aurora also has the skins for retail 12.2.0 and WoW Forever 1.60.2, written from the source of the two test clients. Each skin checks that a new frame is there before it touches it. The TOC does not list the interface numbers of those patches yet: on a test client, turn on "Load out of date AddOns".
+
 WoW Forever is built on the Mainline UI with a `Camelot` game overlay, so Aurora treats it as a Mainline-family flavor, not as a classic port. The other clients don't know the `camelot` token, and a client treats an unknown token as a match. The Forever line therefore also carries `[ExcludeLoadGameType standard, classic]`. Skins that only Camelot needs live in `Blizzard_X\Camelot\`, beside `Mainline\`.
 
 Don't add a suffixed TOC (`Aurora_Mainline.toc` and so on) back. On its own client, a suffixed TOC takes priority over `Aurora.toc`. The same applies when upgrading from 12.1.0.10 or older: delete the Aurora folder first rather than unzipping over it, or the old `Aurora_*.toc` files stay behind and keep loading.
@@ -86,6 +88,8 @@ Layout
   * skin templates a flavor calls but never registers
   * positional `select(n, ...)` child picks that break when a client adds a child
 
+`AddOns_Mainline.xml` was last made from the source of retail 12.2.0. Until that patch is live, don't regenerate it from the live source: the lines for the training room and the house guestbook would be dropped, and their skins would not load.
+
 `dev/forever_report.py` rebuilds the gap analysis between Camelot and Mainline.
 
 Every skin runs inside `pcall`. A skin written for frames that a client lacks therefore fails without an error message. After logging in on a new or updated client, run `/aurora skinaudit` to get the list of skins to fix.
@@ -111,6 +115,8 @@ A git checkout loads `dev/buttonscan.lua`, which the packager leaves out. `/auro
 
 Developer Notes
 ---------------
+
+**Color Mode on your own frames**: an addon built on Aurora can have a frame's backdrop follow Color Mode with `Aurora.Color.RegisterPaletteElement(frame, colorToken, alpha, withBorder)`, where `colorToken` is the name of a color in `Aurora.Color`, such as `"frame"` or `"button"`. Pass `true` for `withBorder` (since 12.1.7.5) if the border has that color too. Releases up to 12.1.7.4 ignore the argument, and the border keeps its old color until a reload.
 
 **Corner cropping**: since 12.1.7 on retail (earlier on Forever), `NineSliceUtil.UpdateCornerCropping` re-sets the texture, texture coordinates and size of a NineSlice's two bottom corners on every call; its callers are `ScrollingFlatPanelMixin:Resize` (the loot window, the Crafting Results windows), the bags' `UpdateFrameSize` and the ready check's `OnLoad` (which crops before Aurora's skin runs). Aurora's backdrop uses those corners as its 1px border pieces, so the crop brings Blizzard's corner art back over the skin. Since 12.1.7.3 one post-hook on `UpdateCornerCropping` (`Skin/Interface/AddOns/Blizzard_SharedXML/NineSlice.lua`) puts the two corners back on any NineSlice Aurora skinned, so a skin needs no `Resize` hook of its own. The hook runs inside the loot window's open, combat included: it only re-sets the two pieces' texture, size and texture coordinates, writes nothing onto Blizzard's tables and does not re-run `ApplyBackdrop`. The classic clients have no such function and skip the hook.
 
