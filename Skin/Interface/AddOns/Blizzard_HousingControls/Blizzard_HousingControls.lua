@@ -69,4 +69,5 @@ function private.AddOns.Blizzard_HousingControls()
 
     SkinControlFrame(HousingControlsFrame.OwnerControlFrame)
     SkinControlFrame(HousingControlsFrame.VisitorControlFrame)
+    SkinControlFrame(HousingControlsFrame.ShowcaseVisitorControlFrame) -- 12.2.0
 end
