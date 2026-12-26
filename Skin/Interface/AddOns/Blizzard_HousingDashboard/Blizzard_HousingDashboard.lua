@@ -51,6 +51,14 @@ local function HideDecorativeRegions(frame)
     end
 end
 
+-- Alpha, not Hide: other regions are anchored to some of these.
+local function HideRegions(frame, ...)
+    for i = 1, select("#", ...) do
+        local region = frame[select(i, ...)]
+        if region then region:SetAlpha(0) end
+    end
+end
+
 do --[[ AddOns\Blizzard_HousingDashboard\Blizzard_HousingDashboard.lua ]]
     Hook.HousingDashboardFrameMixin = {}
     function Hook.HousingDashboardFrameMixin:SetTab(activeTab)
@@ -146,6 +154,65 @@ do --[[ AddOns\Blizzard_HousingDashboard\Blizzard_HousingDashboard.xml ]]
             iconBackgrounds[TabButton] = Base.CropIcon(icon, TabButton)
         end
     end
+
+    -- 12.2.0, the Overview tab. The house tiles are left alone, scroll box
+    -- included: their teleport button calls C_Housing.TeleportHome, which is
+    -- restricted, and the pictures are what the tiles are for. The showcase
+    -- tiles keep their pictures too.
+    function Skin.HousingOverviewFrameTemplate(Frame)
+        HideRegions(Frame.ShowcaseOverview, "Background")
+        Skin.UIPanelButtonTemplate(Frame.ShowcaseOverview.ClaimRewardsButton)
+        HideRegions(Frame.HousesOverview, "Background")
+        HideRegions(Frame.OverlayFrame, "Divider", "DividerBL", "FiligreeBL", "FiligreeTR")
+    end
+
+    -- 12.2.0, the Showcase side tab. The rows of the list keep their
+    -- neighborhood pictures.
+    function Skin.HousingShowcaseFrameTemplate(Frame)
+        HideRegions(Frame.OverviewFrame, "Background", "ButtonBackground")
+        Skin.UIPanelButtonTemplate(Frame.OverviewFrame.SubmitButton)
+
+        local ListFrame = Frame.ShowcaseListFrame
+        HideRegions(ListFrame, "Background")
+        Skin.UIPanelButtonTemplate(ListFrame.SearchButton)
+        Skin.UIPanelButtonTemplate(ListFrame.VisitRandomButton)
+        Skin.FilterButton(ListFrame.FilterDropdown)
+        Skin.SearchBoxTemplate(ListFrame.SearchBox)
+        Skin.WowScrollBoxList(ListFrame.ScrollBox)
+        Skin.MinimalScrollBar(ListFrame.ScrollBar)
+
+        HideRegions(Frame.OverlayFrame, "BottomFade", "FiligreeTR", "Divider", "DividerBL", "FiligreeTL")
+    end
+
+    -- 12.2.0: the visit code window and the two showcase windows. The same
+    -- wooden box as the blueprint windows, but with the close button outside
+    -- the corner on some.
+    local function SkinHousingDialog(Frame)
+        Skin.HousingBlueprintBaseFrameTemplate(Frame)
+        HideRegions(Frame, "DecorativeFoliage")
+        Frame.CloseButton:SetPoint("TOPRIGHT", 1.2, 0)
+        if Frame.LoadingCover then -- sized to the hidden background, 10 wider
+            Frame.LoadingCover:ClearAllPoints()
+            Frame.LoadingCover:SetAllPoints(Frame)
+        end
+    end
+    function Skin.HousingVisitCodeFrame(Frame)
+        SkinHousingDialog(Frame)
+        Skin.HousingBlueprintShareCodeBox(Frame.VisitCodeBox)
+        Skin.UIPanelDynamicResizeButtonTemplate(Frame.VisitButton)
+    end
+    function Skin.HousingViewShowcaseSubmissionFrame(Frame)
+        SkinHousingDialog(Frame)
+        -- DeleteButton is a bare trash can icon
+        Skin.HousingBlueprintShareCodeBox(Frame.VisitCodeBox)
+        Skin.SquareIconButtonTemplate(Frame.ClipboardButton)
+        Skin.UIPanelButtonTemplate(Frame.VisitButton)
+    end
+    function Skin.HousingSubmitShowcaseFrame(Frame)
+        SkinHousingDialog(Frame)
+        Skin.DropdownButton(Frame.TagDropdown)
+        Skin.UIPanelDynamicResizeButtonTemplate(Frame.SubmitButton)
+    end
 end
 
 function private.AddOns.Blizzard_HousingDashboard()
@@ -196,6 +263,9 @@ function private.AddOns.Blizzard_HousingDashboard()
     if HouseInfoContent.HouseFinderButton then
         Skin.UIPanelButtonTemplate(HouseInfoContent.HouseFinderButton)
     end
+    if HouseInfoContent.VisitCodeButton then -- 12.2.0
+        Skin.UIPanelButtonTemplate(HouseInfoContent.VisitCodeButton)
+    end
 
     -- No Houses Dashboard
     local NoHousesFrame = HouseInfoContent.DashboardNoHousesFrame
@@ -228,6 +298,13 @@ function private.AddOns.Blizzard_HousingDashboard()
                 _G.C_Timer.After(0, SkinTabs)
             end)
             SkinTabs() -- the tabs may be there already
+        end
+
+        ----
+        -- Overview Frame (12.2.0)
+        ----
+        if ContentFrame.OverviewFrame then
+            Skin.HousingOverviewFrameTemplate(ContentFrame.OverviewFrame)
         end
 
         ----
@@ -392,5 +469,25 @@ function private.AddOns.Blizzard_HousingDashboard()
             if Categories.TopBorder then Categories.TopBorder:SetAlpha(0) end
             if Categories.Background then Categories.Background:SetAlpha(0) end
         end
+    end
+
+    ----
+    -- Showcase tab content (12.2.0, the fourth side tab)
+    ----
+    if HousingDashboardFrame.ShowcaseContent then
+        Skin.HousingShowcaseFrameTemplate(HousingDashboardFrame.ShowcaseContent)
+    end
+
+    ----
+    -- Windows of their own, opened from the dashboard (12.2.0)
+    ----
+    if _G.HousingVisitCodeFrame then
+        Skin.HousingVisitCodeFrame(_G.HousingVisitCodeFrame)
+    end
+    if _G.HousingViewShowcaseSubmissionFrame then
+        Skin.HousingViewShowcaseSubmissionFrame(_G.HousingViewShowcaseSubmissionFrame)
+    end
+    if _G.HousingSubmitShowcaseFrame then
+        Skin.HousingSubmitShowcaseFrame(_G.HousingSubmitShowcaseFrame)
     end
 end
